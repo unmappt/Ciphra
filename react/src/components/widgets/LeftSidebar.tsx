@@ -6,6 +6,7 @@ import CreateIcon from '@mui/icons-material/Create';
 import { AnimatePresence, motion } from 'framer-motion';
 import {whiteSolidButton} from '../css/sx.tsx'
 import { useApplication } from '../context/ApplicationContext.tsx';
+import { useLanguage } from '../context/LanguageContext.tsx';
 import { SidebarWrapper } from '../layout/SidebarWrapper.tsx';
 import { ApplicationTheme, listVariants, type FileItem } from '../../types/auth.ts';
 import { useLoadGraph } from '../../hooks/useLoadGraph.ts';
@@ -27,6 +28,7 @@ function LeftSidebar({ isOpen, onProjectSelect, onFileSelect, closeFile}: LeftSi
   const handleCloseDialog = () => {setOpenDialog(false);};
   const [searchField, setSearchField] = useState("");
   const { projects, currentTheme } = useApplication();
+  const { t } = useLanguage();
   const [allFilesForGraph, setAllFilesForGraph] = useState<FileItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -57,7 +59,7 @@ function LeftSidebar({ isOpen, onProjectSelect, onFileSelect, closeFile}: LeftSi
                 zIndex: 20,
             }}
         >
-          <SidebarWrapper classnames="leftSidebarOverlay" title={"Проекты"} files={allFilesForGraph} onFileSelect={onFileSelect} projects={projects} onOpenGraph={() => LoadGlobalGraph({ setAllFilesForGraph })} closeFile={closeFile}
+          <SidebarWrapper classnames="leftSidebarOverlay" title={t.nav.projects} files={allFilesForGraph} onFileSelect={onFileSelect} projects={projects} onOpenGraph={() => LoadGlobalGraph({ setAllFilesForGraph })} closeFile={closeFile}
           highAction
             children={
               <List sx={{px: 2, mt: 1 }}>
@@ -87,7 +89,7 @@ function LeftSidebar({ isOpen, onProjectSelect, onFileSelect, closeFile}: LeftSi
                 ))}
                 {filteredProjects.length === 0 && searchField && (
                   <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', textAlign: 'center', display: 'block', mt: 2 }}>
-                    Ничего не найдено
+                    {t.common.nothingFound}
                   </Typography>
                 )}
                 </AnimatePresence>
@@ -98,12 +100,12 @@ function LeftSidebar({ isOpen, onProjectSelect, onFileSelect, closeFile}: LeftSi
                onChange={changeSearchField} 
                value={searchField} 
                id="outlined-basic" 
-               label="Поиск..." 
+               label={t.common.search} 
                variant="outlined" />
             } 
             bottomAction={
               <Button variant="contained" fullWidth startIcon={<CreateIcon />} onClick={handleClickOpenDialog} sx={{...whiteSolidButton, p:1.5}}>
-                Создать проект
+                {t.sidebar.createProject}
               </Button>
             }
             customsx={{

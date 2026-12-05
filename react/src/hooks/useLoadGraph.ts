@@ -1,5 +1,6 @@
 import $api from "../api/axios";
 import { useApplication } from "../components/context/ApplicationContext";
+import { useLanguage } from "../components/context/LanguageContext";
 import { DCrypto } from "../services/cryptoService";
 import type { FileItem } from "../types/auth";
 
@@ -9,6 +10,7 @@ interface LoadGraphProps {
 
 export const useLoadGraph = () => {
   const { masterKey, projects } = useApplication();
+  const { t } = useLanguage();
 
   const LoadGlobalGraph = async ({ setAllFilesForGraph }: LoadGraphProps) => {
     if (!masterKey || projects.length === 0) return;
@@ -50,7 +52,7 @@ export const useLoadGraph = () => {
                     tags: decryptedTags.filter(t => t !== null) 
                 };
         } catch {
-          return { ...f, name: "Ошибка" };
+          return { ...f, name: t.common.error };
         }
       }));
       

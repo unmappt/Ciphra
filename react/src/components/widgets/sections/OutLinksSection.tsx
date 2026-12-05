@@ -2,12 +2,14 @@ import { Box, List, ListItemButton, ListItemText, Stack, Typography } from "@mui
 import LanguageIcon from '@mui/icons-material/Language'; 
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { useMemo } from "react";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface OutLinksSectionProps {
     content: string;
 }
 
 function OutLinksSection({ content }: OutLinksSectionProps) {
+    const { t } = useLanguage();
     
     const externalLinks = useMemo(() => {
         if (!content) return [];
@@ -23,7 +25,7 @@ function OutLinksSection({ content }: OutLinksSectionProps) {
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
                 <LanguageIcon sx={{ fontSize: 18, opacity: 0.5 }} />
                 <Typography variant='caption' sx={{ fontWeight: 800, textTransform: 'uppercase', opacity: 0.7 }}>
-                    Внешние ресурсы
+                    {t.sections.externalLinks}
                 </Typography>
             </Stack>
             <List disablePadding>
@@ -43,7 +45,7 @@ function OutLinksSection({ content }: OutLinksSectionProps) {
                 <OpenInNewIcon sx={{ fontSize: 12, opacity: 0.5, ml: 1, color: '#60a5fa' }} />
                 </ListItemButton>
             )) : (
-                <Typography variant="caption" sx={{ opacity: 0.3, pl: 1 }}>Нет ссылок</Typography>
+                <Typography variant="caption" sx={{ opacity: 0.3, pl: 1 }}>{t.sections.noLinks}</Typography>
             )}
             </List>
         </Box>

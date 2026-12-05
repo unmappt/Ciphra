@@ -4,6 +4,7 @@ import { Box, Checkbox, Divider, FormControlLabel, Paper, Slider, Stack, Typogra
 
 import * as d3 from 'd3-force';
 import { useApplication } from '../context/ApplicationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { ApplicationTheme, PerformanceMode } from '../../types/auth';
 
 interface GraphNode extends NodeObject {
@@ -42,6 +43,7 @@ const GraphView: React.FC<GraphViewProps> = ({ files, projects, onNodeClick }) =
 
   const { orbColors } = useApplication();
   const { mode, currentTheme } = useApplication();
+  const { t } = useLanguage();
 
   const fgRef = useRef<any>(null); 
 
@@ -127,7 +129,7 @@ useEffect(() => {
           const projectInfo = projects.find(p => p.id === file.projectId);
           nodes.push({
             id: file.projectId,
-            name: projectInfo ? projectInfo.name : "Проект",
+            name: projectInfo ? projectInfo.name : t.graph.projectFallback,
             val: 8,
             color: '#ffffff',
             isProject: true,
@@ -253,12 +255,12 @@ useEffect(() => {
         }}
       >
         <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 2, letterSpacing: 1 }}>
-          ФИЗИКА ГРАФА
+          {t.graph.physics}
         </Typography>
         
         <Stack spacing={3}>
           <Box>
-            <Typography variant="caption" sx={{ opacity: 0.5 }}>Отталкивание: {chargeStrength}</Typography>
+            <Typography variant="caption" sx={{ opacity: 0.5 }}>{t.graph.repulsion}: {chargeStrength}</Typography>
             <Slider 
               size="small" 
               min={-200} max={0} 
@@ -269,7 +271,7 @@ useEffect(() => {
           </Box>
 
           <Box>
-            <Typography variant="caption" sx={{ opacity: 0.5 }}>Гравитация: {gravityStrength.toFixed(2)}</Typography>
+            <Typography variant="caption" sx={{ opacity: 0.5 }}>{t.graph.gravity}: {gravityStrength.toFixed(2)}</Typography>
             <Slider 
               size="small" 
               min={0} max={1} step={0.01}
@@ -280,7 +282,7 @@ useEffect(() => {
           </Box>
 
           <Box>
-            <Typography variant="caption" sx={{ opacity: 0.5 }}>Коллизия: {collisionRadius}</Typography>
+            <Typography variant="caption" sx={{ opacity: 0.5 }}>{t.graph.collision}: {collisionRadius}</Typography>
             <Slider 
               size="small" 
               min={0} max={50} 
@@ -293,7 +295,7 @@ useEffect(() => {
           <Divider sx={{ bgcolor: 'rgba(255,255,255,0.05)' }} />
 
           <Box>
-            <Typography variant="caption" sx={{ opacity: 0.5 }}>Скорость данных: {particleSpeed.toFixed(3)}</Typography>
+            <Typography variant="caption" sx={{ opacity: 0.5 }}>{t.graph.particleSpeed}: {particleSpeed.toFixed(3)}</Typography>
             <Slider 
               size="small" 
               min={0} max={0.05} step={0.001}
@@ -306,19 +308,19 @@ useEffect(() => {
           <Divider sx={{ bgcolor: 'rgba(255,255,255,0.05)', mb: 2 }} />
 
          <Box sx={{ mb: 2 }}>
-    <Typography variant="caption" sx={{ opacity: 0.5, display: 'block', mb: 1 }}>ОТОБРАЖЕНИЕ</Typography>
+    <Typography variant="caption" sx={{ opacity: 0.5, display: 'block', mb: 1 }}>{t.graph.display}</Typography>
     <Stack direction="row" spacing={1} flexWrap="wrap"> 
         <FormControlLabel
             control={<Checkbox size="small" checked={showProjects} onChange={e => setShowProjects(e.target.checked)} sx={{ color: '#fff', '&.Mui-checked': { color: '#818cf8' } }} />}
-            label={<Typography variant="caption">Проекты</Typography>}
+            label={<Typography variant="caption">{t.graph.projects}</Typography>}
         />
         <FormControlLabel
             control={<Checkbox size="small" checked={showTags} onChange={e => setShowTags(e.target.checked)} sx={{ color: '#fff', '&.Mui-checked': { color: orbColors[1] } }} />}
-            label={<Typography variant="caption">Теги</Typography>}
+            label={<Typography variant="caption">{t.graph.tags}</Typography>}
         />
         <FormControlLabel
             control={<Checkbox size="small" checked={showLinks} onChange={e => setShowLinks(e.target.checked)} sx={{ color: '#fff', '&.Mui-checked': { color: '#4ade80' } }} />}
-            label={<Typography variant="caption">Связи</Typography>}
+            label={<Typography variant="caption">{t.graph.links}</Typography>}
         />
     </Stack>
 </Box>

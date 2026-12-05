@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router';
 
 import AnimatedPage from '../components/motion/AnimatedPage';
 import { useApplication } from '../components/context/ApplicationContext';
+import { useLanguage } from '../components/context/LanguageContext';
 import { textFieldStyle, whiteSolidButton } from '../components/css/sx';
 import { UserService } from '../services/userService';
 import { ApplicationTheme } from '../types/auth';
@@ -36,6 +37,7 @@ function UserPage() {
   const { orbColors, currentTheme } = useApplication();
 
   const { refreshUserData } = useApplication();
+  const { t } = useLanguage();
 
   const handleOpenEdit = (mode: EditMode, currentVal: string = '') => {
     setEditMode(mode);
@@ -71,13 +73,13 @@ function UserPage() {
   };
 
   const DeleteUser = async () => {
-    if(window.confirm("Вы уверены, что хотите удалить аккаунт? Это действие необратимо.")){
+    if(window.confirm(t.userProfile.confirmDeleteAccount)){
       try {
         await UserService.deleteAccount();
         navigate('/login');
       } catch (e) {
         console.error(e);
-        alert("Произошла ошибка при удалении аккаунта. Попробуйте позже.");
+        alert(t.userProfile.deleteAccountError);
       }
     }
   }
@@ -100,7 +102,7 @@ function UserPage() {
             onClick={() => navigate('/editor')}
             sx={{  mb: 4, textTransform: 'none' }}
           >
-            Вернуться в редактор
+            {t.userProfile.backToEditor}
           </Button>
 
           <Stack alignItems="center" spacing={2} sx={{ mb: 6 }}>
@@ -113,18 +115,18 @@ function UserPage() {
             </Box>
           </Stack>
 
-          <Typography variant="overline" sx={{ ml: 1 }}>Личные данные</Typography>
+          <Typography variant="overline" sx={{ ml: 1 }}>{t.userProfile.personalData}</Typography>
           <Paper elevation={0} sx={sectionStyle}>
             <Stack spacing={3}>
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Stack direction="row" spacing={2} alignItems="center">
                   <PersonIcon sx={{  }} />
                   <Box>
-                    <Typography variant="caption" color='secondary'>Имя</Typography>
+                    <Typography variant="caption" color='secondary'>{t.userProfile.name}</Typography>
                     <Typography variant="body1">{userData.fullName}</Typography>
                   </Box>
                 </Stack>
-                <Button onClick={() => handleOpenEdit('name', userData.fullName)} size="small" sx={{ color: orbColors[0].replace(/[\d.]+\)$/g, '1)'), textTransform: 'none' }}>Изменить</Button>
+                <Button onClick={() => handleOpenEdit('name', userData.fullName)} size="small" sx={{ color: orbColors[0].replace(/[\d.]+\)$/g, '1)'), textTransform: 'none' }}>{t.userProfile.edit}</Button>
               </Stack>
               
               <Divider sx={{ bgcolor: 'rgba(255,255,255,0.05)' }} />
@@ -133,27 +135,27 @@ function UserPage() {
                 <Stack direction="row" spacing={2} alignItems="center">
                   <EmailIcon sx={{ }} />
                   <Box>
-                    <Typography variant="caption" color='secondary'>Почта</Typography>
+                    <Typography variant="caption" color='secondary'>{t.userProfile.email}</Typography>
                     <Typography variant="body1">{userData.email}</Typography>
                   </Box>
                 </Stack>
-                <Button onClick={() => handleOpenEdit('email', userData.email)} size="small" sx={{ color: orbColors[0].replace(/[\d.]+\)$/g, '1)'), textTransform: 'none' }}>Изменить</Button>
+                <Button onClick={() => handleOpenEdit('email', userData.email)} size="small" sx={{ color: orbColors[0].replace(/[\d.]+\)$/g, '1)'), textTransform: 'none' }}>{t.userProfile.edit}</Button>
               </Stack>
             </Stack>
           </Paper>
 
-          <Typography variant="overline" sx={{ ml: 1 }}>Безопасность</Typography>
+          <Typography variant="overline" sx={{ ml: 1 }}>{t.userProfile.security}</Typography>
           <Paper elevation={0} sx={sectionStyle}>
             <Stack spacing={3}>
               <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Stack direction="row" spacing={2} alignItems="center">
                   <ShieldIcon sx={{ }} />
                   <Box>
-                    <Typography variant="body1">Пароль</Typography>
+                    <Typography variant="body1">{t.userProfile.password}</Typography>
                     <Typography variant="caption"></Typography>
                   </Box>
                 </Stack>
-                <Button onClick={() => handleOpenEdit('password')} size="small" sx={{ color: orbColors[0].replace(/[\d.]+\)$/g, '1)'), textTransform: 'none' }}>Сменить</Button>
+                <Button onClick={() => handleOpenEdit('password')} size="small" sx={{ color: orbColors[0].replace(/[\d.]+\)$/g, '1)'), textTransform: 'none' }}>{t.userProfile.change}</Button>
               </Stack>
             </Stack>
           </Paper>
@@ -167,16 +169,16 @@ function UserPage() {
             }}
           >
             <DialogTitle sx={{ fontWeight: 700 }}>
-              {editMode === 'name' && 'Изменить имя'}
-              {editMode === 'email' && 'Изменить почту'}
-              {editMode === 'password' && 'Смена пароля'}
+              {editMode === 'name' && t.userProfile.editName}
+              {editMode === 'email' && t.userProfile.editEmail}
+              {editMode === 'password' && t.userProfile.changePassword}
             </DialogTitle>
             <DialogContent>
               <Stack spacing={2} sx={{ mt: 1 }}>
                 <TextField
                   autoFocus
                   fullWidth
-                  label={editMode === 'password' ? 'Новый пароль' : 'Новое значение'}
+                  label={editMode === 'password' ? t.userProfile.newPassword : t.userProfile.newValue}
                   type={editMode === 'password' ? 'password' : 'text'}
                   variant="outlined"
                   value={inputValue}
@@ -187,7 +189,7 @@ function UserPage() {
                 {editMode === 'password' && (
                   <TextField
                     fullWidth
-                    label="Подтвердите пароль"
+                    label={t.userProfile.confirmPassword}
                     type="password"
                     variant="outlined"
                     value={confirmPassword}
@@ -201,7 +203,7 @@ function UserPage() {
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
               <Button onClick={handleClose} sx={{  textTransform: 'none' }}>
-                Отмена
+                {t.common.cancel}
               </Button>
               <Button 
                 onClick={handleSave} 
@@ -209,14 +211,14 @@ function UserPage() {
                 disabled={loading || !inputValue || (editMode === 'password' && inputValue !== confirmPassword)}
                 sx={{ ...whiteSolidButton, minWidth: '100px' }}
               >
-                {loading ? <CircularProgress size={20} color="inherit" /> : 'Сохранить'}
+                {loading ? <CircularProgress size={20} color="inherit" /> : t.common.save}
               </Button>
             </DialogActions>
           </Dialog>
 
           <Box sx={{ mt: 6, textAlign: 'center' }}>
             <Button color="error" onClick={DeleteUser} sx={{ textTransform: 'none', opacity: 0.6, '&:hover': { opacity: 1 } }}>
-              Удалить аккаунт
+              {t.userProfile.deleteAccount}
             </Button>
           </Box>
 

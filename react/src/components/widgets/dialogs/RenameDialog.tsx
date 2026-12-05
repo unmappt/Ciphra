@@ -2,6 +2,7 @@ import { Button, DialogActions, DialogContent, DialogTitle, TextField } from "@m
 import { MotionDialog } from "../../motion/MotionDialog";
 import { whiteOutlinedButton, whiteSolidButton } from "../../css/sx";
 import { useApplication } from "../../context/ApplicationContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { DCrypto } from "../../../services/cryptoService";
 import { FileService } from "../../../services/fileService";
 import type { FileItem } from "../../../types/auth";
@@ -20,6 +21,7 @@ interface RenameDialogProps {
 
 function RenameDialog({ openRenameDialog, newFileName, menuFile, setOpenRenameDialog, setNewFileName, setMenuFile, onRenameSuccess, selectedId }: RenameDialogProps) {    
     const { masterKey, currentProjectKey, setProjectFiles } = useApplication();
+    const { t } = useLanguage();
     
     const handleCloseRename = () => {
         setOpenRenameDialog(false);
@@ -62,13 +64,13 @@ function RenameDialog({ openRenameDialog, newFileName, menuFile, setOpenRenameDi
                       maxWidth="sm"
                       fullWidth
                   >  
-        <DialogTitle sx={{ fontWeight: 600 }}>Переименовать файл</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>{t.dialogs.rename.title}</DialogTitle>
         <DialogContent>
             <form onSubmit={handleRenameSubmit} id="rename-form">
                 <TextField
                     autoFocus
                     margin="dense"
-                    label="Новое название"
+                    label={t.dialogs.rename.newNameLabel}
                     fullWidth
                     variant="outlined"
                     value={newFileName}
@@ -83,7 +85,7 @@ function RenameDialog({ openRenameDialog, newFileName, menuFile, setOpenRenameDi
               m: 1,
               px: 3
             }}>
-                Отмена
+                {t.common.cancel}
             </Button>
             <Button 
                 type="submit" 
@@ -95,7 +97,7 @@ function RenameDialog({ openRenameDialog, newFileName, menuFile, setOpenRenameDi
                     px: 3
                 }}
             >
-                Сохранить
+                {t.common.save}
             </Button>
         </DialogActions>
     </MotionDialog>

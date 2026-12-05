@@ -13,6 +13,7 @@ import { whiteSolidButton } from '../../css/sx';
 import { ApplicationTheme, ProjectPriority, ProjectStatus } from "../../../types/auth";
 import { MotionTextField } from '../../motion/MotionTextField';
 import { useApplication } from '../../context/ApplicationContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ProjectSettingsProps {
     projectData: { id: string; name: string; iv: string, isPublic: boolean, priority: ProjectPriority, status: ProjectStatus };
@@ -36,6 +37,7 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
     const [status, setStatus] = useState<ProjectStatus>(projectData.status);
 
     const { currentTheme } = useApplication();
+    const { t } = useLanguage();
 
     useEffect(() => {
         console.log(projectData.name)
@@ -60,7 +62,7 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
     };
 
     const handleDelete = () => {
-        if (window.confirm(`Вы уверены, что хотите удалить проект "${name}" и все файлы внутри него?`)) {
+        if (window.confirm(`${t.projectSettings.confirmDeletePrefix} "${name}" ${t.projectSettings.confirmDeleteSuffix}`)) {
             onDelete(projectData.id);
         }
     };
@@ -77,14 +79,14 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
             }}
         >
             <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: -1 }}>
-                Настройки проекта
+                {t.projectSettings.title}
             </Typography>
 
             <Stack spacing={4}>
                 <Box>
                     <TextField
                         fullWidth
-                        label="Название проекта"
+                        label={t.projectSettings.nameLabel}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         color='secondary'
@@ -97,7 +99,7 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
 
                     <MotionTextField
-    label="Статус"
+    label={t.projectSettings.status}
     value={status}
     onChange={(val) => setStatus(val)}
     color='secondary'
@@ -105,14 +107,14 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
         borderRadius: '15px',}
                         }}
 >
-                        <MenuItem value={ProjectStatus.Planning} sx={{ gap: 1.5, py: 1, mx: 0.5, borderRadius: '10px', }}>Планирование</MenuItem>
-                        <MenuItem value={ProjectStatus.Active} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>В работе</MenuItem>
-                        <MenuItem value={ProjectStatus.Hold} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>На паузе</MenuItem>
-                        <MenuItem value={ProjectStatus.Completed} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>Завершен</MenuItem>
+                        <MenuItem value={ProjectStatus.Planning} sx={{ gap: 1.5, py: 1, mx: 0.5, borderRadius: '10px', }}>{t.projectSettings.statusPlanning}</MenuItem>
+                        <MenuItem value={ProjectStatus.Active} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>{t.projectSettings.statusActive}</MenuItem>
+                        <MenuItem value={ProjectStatus.Hold} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>{t.projectSettings.statusHold}</MenuItem>
+                        <MenuItem value={ProjectStatus.Completed} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>{t.projectSettings.statusCompleted}</MenuItem>
                     </MotionTextField>
 
 <MotionTextField
-    label="Приоритет"
+    label={t.projectSettings.priority}
     value={priority}
     onChange={(val) => setPriority(val)}
     color='secondary'
@@ -121,9 +123,9 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
                         }}
 >
 
-                        <MenuItem value={ProjectPriority.Low} sx={{ gap: 1.5, py: 1, mx: 0.5, borderRadius: '10px', }}>Низкий</MenuItem>
-                        <MenuItem value={ProjectPriority.Medium} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>Средний</MenuItem>
-                        <MenuItem value={ProjectPriority.High} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>Высокий</MenuItem>
+                        <MenuItem value={ProjectPriority.Low} sx={{ gap: 1.5, py: 1, mx: 0.5, borderRadius: '10px', }}>{t.projectSettings.priorityLow}</MenuItem>
+                        <MenuItem value={ProjectPriority.Medium} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>{t.projectSettings.priorityMedium}</MenuItem>
+                        <MenuItem value={ProjectPriority.High} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>{t.projectSettings.priorityHigh}</MenuItem>
                     </MotionTextField>
                 </Stack>
 
@@ -139,10 +141,10 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
                             {isPublic ? <PublicIcon sx={{ color: '#4ade80' }} /> : <LockIcon sx={{ color: '#818cf8' }} />}
                             <Box>
                                 <Typography variant="subtitle1" sx={{}}>
-                                    {isPublic ? 'Публичный доступ' : 'Приватный проект'}
+                                    {isPublic ? t.projectSettings.publicAccess : t.projectSettings.privateProject}
                                 </Typography>
                                 <Typography variant="caption" sx={{ color: currentTheme === ApplicationTheme.Dark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)' }}>
-                                    {isPublic ? 'Виден всем пользователям' : 'Доступен только вам и приглашенным'}
+                                    {isPublic ? t.projectSettings.visibleToAll : t.projectSettings.onlyYouAndInvited}
                                 </Typography>
                             </Box>
                         </Stack>
@@ -163,10 +165,10 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
                     bgcolor: 'rgba(244, 67, 54, 0.05)' 
                 }}>
                     <Typography variant="h6" sx={{ color: '#ff5252', fontWeight: 700, mb: 1 }}>
-                        Удаление
+                        {t.projectSettings.deletionTitle}
                     </Typography>
                     <Typography variant="body2" sx={{  mb: 2 }}>
-                        Удаление проекта приведет к безвозвратному удалению всех связанных файлов и данных.
+                        {t.projectSettings.deletionWarning}
                     </Typography>
                     <Button 
                         variant="outlined" 
@@ -184,7 +186,7 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
                             }
                         }}
                     >
-                        Удалить этот проект
+                        {t.projectSettings.deleteProject}
                     </Button>
                 </Box>
 
@@ -193,7 +195,7 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
                         onClick={onClose}
                         sx={{  }}
                     >
-                        Отмена
+                        {t.common.cancel}
                     </Button>
                     <Button 
                         variant="contained" 
@@ -201,7 +203,7 @@ const ProjectSettings: React.FC<ProjectSettingsProps> = ({ projectData, onSave, 
                         onClick={handleSave}
                         sx={{ ...whiteSolidButton, px: 4 }}
                     >
-                        Сохранить изменения
+                        {t.projectSettings.saveChanges}
                     </Button>
                 </Stack>
             </Stack>

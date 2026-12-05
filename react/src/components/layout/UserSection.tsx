@@ -3,6 +3,7 @@ import type {MouseEvent } from 'react';
 import { Box, Avatar, Typography, List, ListItemButton, ListItemText } from '@mui/material';
 import { useNavigate } from 'react-router';
 import { useApplication } from '../context/ApplicationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { ColorSettingsDialog } from '../widgets/dialogs/ColorSettingsDialog';
 import { ApplicationTheme } from '../../types/auth';
 import { MotionMenu } from '../motion/MotionMenu';
@@ -11,7 +12,8 @@ export const UserSection = () => {
 
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const open = Boolean(anchorEl);
-    const { userData, logout, currentTheme } = useApplication(); 
+    const { userData, logout, currentTheme } = useApplication();
+    const { t } = useLanguage();
     const navigate = useNavigate();
 
     const [openColorDialog, setOpenColorDialog] = useState(false);
@@ -82,7 +84,7 @@ export const UserSection = () => {
                     backgroundColor: 'rgba(255,255,255,0.12)',
                 },
             }}>
-                    <ListItemText primary="Профиль" />
+                    <ListItemText primary={t.nav.profile} />
                 </ListItemButton >
                 <ListItemButton onClick={() => {handleClose(); setOpenColorDialog(true)}} sx={{
                 mx: 1,
@@ -94,7 +96,7 @@ export const UserSection = () => {
                     backgroundColor: 'rgba(255,255,255,0.12)',
                 },
             }}>
-                    <ListItemText primary="Настройки сайта" />
+                    <ListItemText primary={t.nav.siteSettings} />
                 </ListItemButton>
                 <ListItemButton sx={{
                 mx: 1,
@@ -107,7 +109,7 @@ export const UserSection = () => {
                 },
             }}>
                 
-                    <ListItemText primary="Выйти" onClick={() => {handleClose(); handleLogout(); navigate('/login')}} />
+                    <ListItemText primary={t.nav.logout} onClick={() => {handleClose(); handleLogout(); navigate('/login')}} />
                 </ListItemButton>
             </List>
        </MotionMenu>

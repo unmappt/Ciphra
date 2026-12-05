@@ -1,5 +1,6 @@
 import { Box, List, ListItemButton, ListItemText, Stack, Typography } from "@mui/material";
 import HistoryIcon from '@mui/icons-material/History';
+import { useLanguage } from "../../context/LanguageContext";
 
 interface HistorySectionProps {
     handleRestore: (rev: any) => void
@@ -7,13 +8,14 @@ interface HistorySectionProps {
 }
 
 function HistorySection({ handleRestore, history }: HistorySectionProps) {
+    const { t, language } = useLanguage();
 
     return (
         <Box sx={{ p: 2, pb: 1 }}>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
                 <HistoryIcon sx={{ fontSize: 18, opacity: 0.5 }} />
                 <Typography variant='caption' sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1, opacity: 0.7 }}>
-                    История версий
+                    {t.sections.history}
                 </Typography>
             </Stack>
 
@@ -38,7 +40,7 @@ function HistorySection({ handleRestore, history }: HistorySectionProps) {
                     }}
                 >
                     <ListItemText 
-                    primary={new Date(rev.createdAt).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} 
+                    primary={new Date(rev.createdAt).toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} 
                     secondary={rev.userEmail}
                     primaryTypographyProps={{ 
                         fontSize: '0.72rem', 
@@ -52,7 +54,7 @@ function HistorySection({ handleRestore, history }: HistorySectionProps) {
                 </ListItemButton>
                 )) : (
                 <Typography variant="caption" sx={{ display: 'block', mt: 1, opacity: 0.3, fontSize: '0.7rem', pl: 1 }}>
-                    Версии не найдены
+                    {t.sections.noHistory}
                 </Typography>
                 )}
             </List>

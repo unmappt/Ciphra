@@ -6,6 +6,7 @@ import CreateNewFolderIcon from '@mui/icons-material/ArrowDownward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import CreateIcon from '@mui/icons-material/Create';
 import { useApplication } from "../../context/ApplicationContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { DCrypto } from "../../../services/cryptoService";
 import $api from "../../../api/axios";
 import type { FileItem } from "../../../types/auth";
@@ -27,10 +28,11 @@ interface ElementContextMenuProps
 
 function ElementContextMenu({ menuFile, selectedId, closeFile, setMenuFile, handleFileMenuClose, fileMenuAnchorEl, handleOpenRename, setCreateParentId, setIsCreatingFolder, setOpenDialog }: ElementContextMenuProps) {
     const { currentProjectKey, setProjectFiles } = useApplication();
+    const { t } = useLanguage();
 
     const handleDeleteFile = async () => {
         if (!menuFile) return;
-        if (window.confirm(`Удалить файл ${menuFile.name}?`)) {
+        if (window.confirm(`${t.contextMenu.confirmDeleteFilePrefix} ${menuFile.name}?`)) {
             try {
                 if (menuFile.id === selectedId) closeFile();
                 
@@ -92,7 +94,7 @@ function ElementContextMenu({ menuFile, selectedId, closeFile, setMenuFile, hand
                     handleFileMenuClose(); 
                 }} sx={{ gap: 1.5, borderRadius: '8px', mx: 0.5 }}>
                     <CreateIcon fontSize="small" sx={{ opacity: 0.7 }} />
-                    <Typography variant="body2">Создать файл здесь</Typography>
+                    <Typography variant="body2">{t.contextMenu.createFileHere}</Typography>
                 </MenuItem>,
                 <MenuItem key="add-folder" onClick={() => { 
                     setCreateParentId(menuFile.id); 
@@ -101,23 +103,23 @@ function ElementContextMenu({ menuFile, selectedId, closeFile, setMenuFile, hand
                     handleFileMenuClose(); 
                 }} sx={{ gap: 1.5, borderRadius: '8px', mx: 0.5 }}>
                     <CreateNewFolderIcon fontSize="small" sx={{ opacity: 0.7 }} />
-                    <Typography variant="body2">Создать папку здесь</Typography>
+                    <Typography variant="body2">{t.contextMenu.createFolderHere}</Typography>
                 </MenuItem>,
                 <Divider key="div" sx={{ my: 1, opacity: 0.1 }} />
             ]}
             <MenuItem onClick={handleOpenRename} sx={{ gap: 1.5, borderRadius: '8px', mx: 0.5 }}>
                 <EditIcon fontSize="small" sx={{ opacity: 0.7 }} />
-                <Typography variant="body2">Переименовать</Typography>
+                <Typography variant="body2">{t.contextMenu.rename}</Typography>
             </MenuItem>
 
             <MenuItem onClick={() => { handleDownloadFile(); handleFileMenuClose(); }} sx={{ gap: 1.5, borderRadius: '8px', mx: 0.5 }}>
                 <ArrowDownwardIcon fontSize="small" sx={{ opacity: 0.7 }} />
-                <Typography variant="body2">Скачать файл</Typography>
+                <Typography variant="body2">{t.contextMenu.downloadFile}</Typography>
             </MenuItem>
             
             <MenuItem onClick={() => { handleDeleteFile(); handleFileMenuClose(); }} sx={{ gap: 1.5, borderRadius: '8px', mx: 0.5, color: '#f87171' }}>
                 <DeleteIcon fontSize="small" sx={{ opacity: 0.7 }} />
-                <Typography variant="body2">Удалить</Typography>
+                <Typography variant="body2">{t.contextMenu.delete}</Typography>
             </MenuItem>
         </MotionMenu>
     );

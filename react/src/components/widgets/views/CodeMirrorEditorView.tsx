@@ -6,6 +6,7 @@ import { githubLight } from '@uiw/codemirror-theme-github';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { useMemo } from "react";
 import { useApplication } from "../../context/ApplicationContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { ApplicationTheme } from "../../../types/auth";
 import { EditorView } from '@codemirror/view';
 
@@ -21,6 +22,7 @@ interface CodeMirrorEditorViewProps {
 function CodeMirrorEditorView({ fontSize, readOnly, value, editorRef, isImageContent, handleChange }: CodeMirrorEditorViewProps) {
 
     const { currentTheme, orbColors } = useApplication();
+    const { t } = useLanguage();
     
     const editorTheme = useMemo(() => EditorView.theme({
         "&": {
@@ -75,7 +77,7 @@ function CodeMirrorEditorView({ fontSize, readOnly, value, editorRef, isImageCon
         isImageContent ? (
             <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100%', opacity: 0.5 }}>
                 <ImageIcon sx={{ fontSize: 64, mb: 2 }} />
-                <Typography>Это изображение. Переключитесь в режим превью, чтобы посмотреть его.</Typography>
+                <Typography>{t.editor.imagePreviewHint}</Typography>
             </Box>
         ) : (
                     <CodeMirror

@@ -30,7 +30,7 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   --col-max: 1252px;
-  --margin-side: 80px;
+  --margin-side: 40px;
   --cx: 50vw;
   --cy: 35vh;
 
@@ -167,7 +167,7 @@
 
 .ciphra-landing .container {
   width: 100%;
-  max-width: calc(var(--col-max) + var(--margin-side) * 2);
+  max-width: var(--col-max);
   margin: 0 auto;
   padding-left: var(--margin-side);
   padding-right: var(--margin-side);
@@ -183,7 +183,7 @@
   backdrop-filter: blur(22px) saturate(110%);
   -webkit-backdrop-filter: blur(22px) saturate(110%);
   border: 1px solid var(--border-panel);
-  border-radius: 6px;
+  border-radius: 12px;
   box-shadow:
     0 24px 64px rgba(0, 0, 0, 0.65),
     inset 0 1px 0 var(--glass-highlight);
@@ -286,8 +286,8 @@
   color: var(--ground);
   background: var(--ink-primary);
   border: 1px solid var(--ink-primary);
-  border-radius: 4px;
-  padding: 13px 22px;
+  border-radius: 6px;
+  padding: 12px 20px;
   text-decoration: none;
   cursor: pointer;
   transition: transform 140ms ease, box-shadow 180ms ease, background-color 150ms ease;
@@ -326,8 +326,8 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-control);
-  border-radius: 4px;
-  padding: 13px 22px;
+  border-radius: 6px;
+  padding: 12px 20px;
   text-decoration: none;
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
@@ -352,16 +352,18 @@
 }
 
 .ciphra-landing .navbar {
-  height: 68px;
+  max-width: var(--col-max);
+  margin: 0 auto;
+  height: 64px;
   background: var(--glass-nav);
   backdrop-filter: blur(20px) saturate(120%);
   -webkit-backdrop-filter: blur(20px) saturate(120%);
   border: 1px solid var(--border-panel);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 var(--glass-highlight);
-  padding: 0 22px;
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -372,14 +374,14 @@
   display: flex;
   align-items: center;
   text-decoration: none;
-  gap: 11px;
+  gap: 10px;
 }
 
 .ciphra-landing .brand-wordmark {
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--ink-primary);
 }
 
@@ -399,7 +401,7 @@
 
 .ciphra-landing .nav-link {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ink-body);
   text-decoration: none;
   position: relative;
@@ -431,7 +433,7 @@
 .ciphra-landing .nav-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .ciphra-landing .nav-hud {
@@ -441,16 +443,53 @@
   color: var(--ink-muted);
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
-  padding: 5px 9px;
-  min-width: 124px;
+  border-radius: 4px;
+  padding: 4px 10px;
+  min-width: 116px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
+.ciphra-landing .nav-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-panel);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.ciphra-landing .nav-lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: inherit;
+  padding: 1px 3px;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.ciphra-landing .nav-lang-btn:hover {
+  color: var(--ink-body);
+}
+
+.ciphra-landing .nav-lang-btn.active {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.ciphra-landing .nav-lang-sep {
+  color: var(--ink-dim);
+}
+
 .ciphra-landing .nav-signin {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
+  padding: 0 8px;
   color: var(--ink-body);
   text-decoration: none;
   transition: color 150ms ease;
@@ -462,12 +501,12 @@
 
 .ciphra-landing .nav-launch {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-primary);
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid var(--border-control);
   border-radius: 4px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   text-decoration: none;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
@@ -481,12 +520,12 @@
 .ciphra-landing .hero {
   position: relative;
   width: 100%;
-  padding-top: 64px;
+  padding-top: 68px;
   padding-bottom: 24px;
 }
 
 .ciphra-landing .hero-header {
-  max-width: 860px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 0 24px;
   text-align: center;
@@ -499,10 +538,10 @@
 
 .ciphra-landing .hero-headline {
   font-family: var(--font-sans);
-  font-size: clamp(2.75rem, 6.2vw, 5.1rem);
-  line-height: 1.02;
+  font-size: clamp(2.25rem, 4.7vw, 4.35rem);
+  line-height: 1.03;
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   color: var(--ink-primary);
   margin-top: 24px;
 }
@@ -532,11 +571,11 @@
 
 .ciphra-landing .hero-sub {
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 25px;
   color: var(--ink-body);
-  max-width: 580px;
-  margin-top: 22px;
+  max-width: 576px;
+  margin-top: 20px;
 }
 
 .ciphra-landing .hero-cta-row {
@@ -558,16 +597,16 @@
 .ciphra-landing .hero-workspace-perspective {
   position: relative;
   perspective: 1400px;
-  max-width: 1120px;
-  width: calc(100% - 48px);
-  margin: 56px auto 0 auto;
+  max-width: 1080px;
+  width: calc(100% - 40px);
+  margin: 48px auto 0 auto;
   z-index: 2;
 }
 
 .ciphra-landing .hero-workspace-stage {
   position: relative;
   width: 100%;
-  height: 560px;
+  height: 500px;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -578,10 +617,10 @@
   height: 12px;
   pointer-events: none;
 }
-.ciphra-landing .draft-corner.tl { top: -14px; left: -14px; border-top: 1px solid var(--ink-dim); border-left: 1px solid var(--ink-dim); }
-.ciphra-landing .draft-corner.tr { top: -14px; right: -14px; border-top: 1px solid var(--ink-dim); border-right: 1px solid var(--ink-dim); }
-.ciphra-landing .draft-corner.bl { bottom: -14px; left: -14px; border-bottom: 1px solid var(--ink-dim); border-left: 1px solid var(--ink-dim); }
-.ciphra-landing .draft-corner.br { bottom: -14px; right: -14px; border-bottom: 1px solid var(--ink-dim); border-right: 1px solid var(--ink-dim); }
+.ciphra-landing .draft-corner.tl { top: -12px; left: -12px; border-top: 1px solid var(--ink-dim); border-left: 1px solid var(--ink-dim); }
+.ciphra-landing .draft-corner.tr { top: -12px; right: -12px; border-top: 1px solid var(--ink-dim); border-right: 1px solid var(--ink-dim); }
+.ciphra-landing .draft-corner.bl { bottom: -12px; left: -12px; border-bottom: 1px solid var(--ink-dim); border-left: 1px solid var(--ink-dim); }
+.ciphra-landing .draft-corner.br { bottom: -12px; right: -12px; border-bottom: 1px solid var(--ink-dim); border-right: 1px solid var(--ink-dim); }
 
 .ciphra-landing .dim-right {
   position: absolute;
@@ -2072,7 +2111,7 @@
 
 @media (max-width: 1180px) {
   .ciphra-landing {
-    --margin-side: 40px;
+    --margin-side: 32px;
   }
 
   .ciphra-landing .nav-links {
@@ -2101,7 +2140,7 @@
 
 @media (max-width: 900px) {
   .ciphra-landing {
-    --margin-side: 24px;
+    --margin-side: 20px;
   }
 
   .ciphra-landing .nav-links,

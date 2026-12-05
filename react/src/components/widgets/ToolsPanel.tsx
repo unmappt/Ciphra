@@ -16,6 +16,7 @@ import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import BackupTableIcon from '@mui/icons-material/BackupTable';
 import AlignHorizontalLeftIcon from '@mui/icons-material/AlignHorizontalLeft';
 import { useApplication } from '../context/ApplicationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { ApplicationTheme, PerformanceMode } from '../../types/auth';
 
 export type MarkdownCommand = 'H' | 'bold' | 'italic' | 'code' | 'quote' | 'ul' | 'ol' | 'link' | 'image' | 'todo' | 'table';
@@ -27,6 +28,7 @@ interface ToolsPanelProps {
 function ToolsPanel({ onCommand }: ToolsPanelProps) {
 
     const { mode, currentTheme } = useApplication();
+    const { t } = useLanguage();
 
   const buttonStyle = {
         color: currentTheme === ApplicationTheme.Dark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',
@@ -100,25 +102,25 @@ function ToolsPanel({ onCommand }: ToolsPanelProps) {
             
         }}
         >
-        <Tooltip title="Заголовок" {...tooltipProps}>
+        <Tooltip title={t.tools.heading} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('H')}>
                 <AlignHorizontalLeftIcon />
             </IconButton>
         </Tooltip>
 
-        <Tooltip title="Жирный" {...tooltipProps}>
+        <Tooltip title={t.tools.bold} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('bold')}>
                 <FormatBoldIcon />
             </IconButton>
         </Tooltip>
 
-        <Tooltip title="Курсив" {...tooltipProps}>
+        <Tooltip title={t.tools.italic} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('italic')}>
                 <FormatItalicIcon />
             </IconButton>
         </Tooltip>
 
-        <Tooltip title="Код" {...tooltipProps}>
+        <Tooltip title={t.tools.code} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('code')}>
                 <CodeIcon />
             </IconButton>
@@ -126,25 +128,25 @@ function ToolsPanel({ onCommand }: ToolsPanelProps) {
 
         <Divider orientation="vertical" flexItem sx={{ bgcolor: 'rgba(255,255,255,0.1)', mx: 0.5 }} />
 
-        <Tooltip title="Маркированный список" {...tooltipProps}>
+        <Tooltip title={t.tools.bulletList} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('ul')}>
                 <FormatListBulletedIcon />
             </IconButton>
         </Tooltip>
 
-        <Tooltip title="Нумерованный список" {...tooltipProps}>
+        <Tooltip title={t.tools.numberedList} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('ol')}>
                 <FormatListNumberedIcon />
             </IconButton>
         </Tooltip>
         
-        <Tooltip title="Чек-лист" {...tooltipProps}>
+        <Tooltip title={t.tools.checklist} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('todo')}>
                 <CheckBoxIcon />
             </IconButton>
         </Tooltip>
 
-         <Tooltip title="Таблица" {...tooltipProps}>
+         <Tooltip title={t.tools.table} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('table')}>
                 <BackupTableIcon />
             </IconButton>
@@ -152,19 +154,19 @@ function ToolsPanel({ onCommand }: ToolsPanelProps) {
 
         <Divider orientation="vertical" flexItem sx={{ bgcolor: 'rgba(255,255,255,0.1)', mx: 0.5 }} />
 
-        <Tooltip title="Цитата" {...tooltipProps}>
+        <Tooltip title={t.tools.quote} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('quote')}>
                 <FormatQuoteIcon />
             </IconButton>
         </Tooltip>
 
-        <Tooltip title="Ссылка" {...tooltipProps}>
+        <Tooltip title={t.tools.link} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('link')}>
                 <LinkIcon />
             </IconButton>
         </Tooltip>
 
-        <Tooltip title="Изображение" {...tooltipProps}>
+        <Tooltip title={t.tools.image} {...tooltipProps}>
             <IconButton sx={buttonStyle} onClick={() => onCommand('image')}>
                 <ImageIcon />
             </IconButton>

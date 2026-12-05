@@ -2,6 +2,7 @@ import { Button, DialogActions, DialogContent, DialogContentText, DialogTitle, T
 import { MotionDialog } from "../../motion/MotionDialog";
 import { whiteOutlinedButton, whiteSolidButton } from "../../css/sx";
 import { useApplication } from "../../context/ApplicationContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { DCrypto } from "../../../services/cryptoService";
 import { ProjectService } from "../../../services/projectService";
 
@@ -14,6 +15,7 @@ interface CreateProjectDialogProps {
 function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }: CreateProjectDialogProps) {
 
     const { masterKey, refreshProjects } = useApplication();
+    const { t } = useLanguage();
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
             event.preventDefault();
@@ -54,11 +56,11 @@ function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }:
                   >  
           
           <DialogTitle sx={{ fontWeight: 600, fontSize: '1.2rem' }}>
-    Новый проект
+    {t.dialogs.createProject.title}
   </DialogTitle>
         <DialogContent>
              <DialogContentText sx={{ mb: 2 }}>
-      Введите название для вашего нового проекта. Вы сможете изменить настройки позже.
+      {t.dialogs.createProject.description}
     </DialogContentText>
           <form onSubmit={handleSubmit} id="subscription-form">
             <TextField
@@ -66,7 +68,7 @@ function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }:
         margin="dense"
         id="name"
         name="projectName"
-        label="Название проекта"
+        label={t.dialogs.createProject.label}
         type="text"
         fullWidth
        color='secondary'     />
@@ -81,7 +83,7 @@ function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }:
          m: 1,
         px: 3
       }}
-    >Отмена
+    >{t.common.cancel}
     </Button>
           <Button 
       type="submit" 
@@ -93,7 +95,7 @@ function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }:
     px: 3
 }}
     >
-      Создать
+      {t.common.create}
     </Button>
         </DialogActions>
       </MotionDialog>

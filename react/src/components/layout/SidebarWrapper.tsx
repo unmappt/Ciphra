@@ -13,6 +13,7 @@ import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import SettingsApplicationsIcon from '@mui/icons-material/SettingsApplications';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useApplication } from '../context/ApplicationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { MotionMenu } from '../motion/MotionMenu';
 
 interface SidebarWrapperProps {
@@ -45,6 +46,7 @@ export const SidebarWrapper = ({ classnames, title, highAction, children, topAct
 
     const { orbColors } = useApplication();
     const { mode, currentTheme } = useApplication();
+    const { t } = useLanguage();
 
     const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -179,13 +181,13 @@ export const SidebarWrapper = ({ classnames, title, highAction, children, topAct
         
                 <MenuItem onClick={handleSelectGraph} sx={{ gap: 1.5, py: 1, mx: 0.5, borderRadius: '10px', }}>
                     <AccountTreeIcon fontSize="small" sx={{ opacity: 0.7,  color: `${orbColors[1].replace(/[\d.]+\)$/g, '0.8)')} !important` }} />
-                    <Typography variant="body2">Граф знаний</Typography>
+                    <Typography variant="body2">{t.nav.knowledgeGraph}</Typography>
                 </MenuItem>
                 {projectIdSelected ? 
                 ( 
                 <MenuItem onClick={openProjectSettings} sx={{ gap: 1.5, py: 1, mt: 0.5, mx: 0.5, borderRadius: '10px', }}>
                     <SettingsApplicationsIcon fontSize="small" sx={{ opacity: 0.7,  color: `${orbColors[1].replace(/[\d.]+\)$/g, '0.8)')} !important` }} />
-                    <Typography variant="body2">Настройки проекта</Typography>
+                    <Typography variant="body2">{t.nav.projectSettings}</Typography>
                 </MenuItem>
                 ) : (null)}
                

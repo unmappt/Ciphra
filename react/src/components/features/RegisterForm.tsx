@@ -12,10 +12,12 @@ import { AuthService } from '../../services/authService';
 
 import { useNavigate } from 'react-router';
 import { useApplication } from '../context/ApplicationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { ApplicationTheme, PerformanceMode } from '../../types/auth';
 
 function RegisterForm() {
     const navigate = useNavigate();
+    const { t } = useLanguage();
 
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
@@ -31,11 +33,11 @@ function RegisterForm() {
         setError('');
 
         if (!email || !password || !fullName) {
-            setError('Заполните все поля');
+            setError(t.auth.fillAllFields);
             return;
         }
         if (password !== confirmPass) {
-            setError('Пароли не совпадают');
+            setError(t.auth.passwordsMismatch);
             return;
         }
 
@@ -58,7 +60,7 @@ function RegisterForm() {
             navigate('/editor');  
         } catch (err: any) {
             console.error(err);
-            setError(err.response?.data?.message || "Ошибка регистрации");
+            setError(err.response?.data?.message || t.auth.registerError);
         }
     };
 
@@ -80,7 +82,7 @@ function RegisterForm() {
       }}>
 
       <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-        Регистрация аккаунта
+        {t.auth.registerTitle}
       </Typography>
 
       <Box
@@ -95,7 +97,7 @@ function RegisterForm() {
         autoComplete="off"
       >
         <TextField 
-            label="Почта" 
+            label={t.auth.email}
             color="secondary"
             fullWidth
             value={email}
@@ -103,7 +105,7 @@ function RegisterForm() {
         />
 
         <TextField 
-            label="Имя пользователя" 
+            label={t.auth.username}
             color="secondary"
             fullWidth
             value={fullName}
@@ -111,7 +113,7 @@ function RegisterForm() {
         />
         
         <TextField 
-            label="Пароль" 
+            label={t.auth.password}
             type="password" 
             color="secondary"
             fullWidth
@@ -120,7 +122,7 @@ function RegisterForm() {
         />
 
         <TextField 
-            label="Повторить пароль" 
+            label={t.auth.repeatPassword}
             type="password" 
             color="secondary"
             fullWidth
@@ -148,7 +150,7 @@ function RegisterForm() {
             transition: '0.3s',
         }}
       >
-        Зарегистрироваться
+        {t.auth.signUp}
       </Button>
 
     </Paper>

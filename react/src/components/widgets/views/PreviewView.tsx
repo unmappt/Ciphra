@@ -10,6 +10,7 @@ import remarkGemoji from 'remark-gemoji';
 import remarkBreaks from 'remark-breaks';
 import { remarkAlert } from 'remark-github-blockquote-alert';
 import { useApplication } from '../../context/ApplicationContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { ApplicationTheme } from '../../../types/auth';
 import { Box } from '@mui/material';
 import { useCallback, useMemo } from 'react';
@@ -29,6 +30,7 @@ interface PreviewViewProps {
 
 function PreviewView({ fontSize, handleChange, onFileSelect, valueRef, value, editorWrapperRef, activeFileId }: PreviewViewProps) {
     const { currentTheme, projectFiles, orbColors } = useApplication();
+    const { t } = useLanguage();
 
      const toggleMarkdownCheckbox = useCallback((targetIndex: number) => {
             const currentText = valueRef.current;
@@ -211,7 +213,7 @@ function PreviewView({ fontSize, handleChange, onFileSelect, valueRef, value, ed
       visibleDragbar={false}
       hideToolbar={true} 
       textareaProps={{
-        placeholder: 'Введите текст...'
+        placeholder: t.editor.placeholder
       }}
                         />
     );

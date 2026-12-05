@@ -20,6 +20,7 @@ import { TagsService } from '../services/tagsService.ts';
 import AnimatedPage from '../components/motion/AnimatedPage.tsx'; 
 import { DCrypto } from '../services/cryptoService.ts';
 import { useApplication } from '../components/context/ApplicationContext.tsx';
+import { useLanguage } from '../components/context/LanguageContext.tsx';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Box } from '@mui/material';
 
@@ -55,6 +56,7 @@ function MainContainer() {
     const { clearCurrentProjectId } = useApplication();
     const { projectFiles, setProjectFiles } = useApplication();
     const { projectData } = useApplication();
+    const { t } = useLanguage();
     const canEdit = projectData.role === 'Owner' || projectData.role === 'Editor';
 
     //! === Refs ===
@@ -178,11 +180,11 @@ function MainContainer() {
 
                 } catch (cryptoError) {
                     console.error("Ошибка дешифрации. Неверный ключ или битые данные:", cryptoError);
-                    setFileName("Ошибка доступа");
+                    setFileName(t.common.accessError);
                 }
             }else {
                 console.error("Ключ или IV отсутствуют:", { hasKey: !!masterKey, iv });
-                setFileName("Файл защищен или поврежден");
+                setFileName(t.common.fileProtected);
             }
 
         } catch (e) {
@@ -205,7 +207,7 @@ function MainContainer() {
             console.log("Версия успешно восстановлена");
         } catch (e) {
             console.error("Ошибка при восстановлении версии:", e);
-            alert("Не удалось расшифровать старую версию.");
+            alert(t.editor.restoreError);
         }
     };
 

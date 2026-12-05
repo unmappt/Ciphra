@@ -18,6 +18,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNotification } from '../context/NotificationContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface TopPanelProps {
     selected: boolean;
@@ -36,12 +37,13 @@ interface TopPanelProps {
 function TopPanel({ selected, onToggle, fileName, onSave, isLeftOpen, onLeftToggle, isRightOpen, onRightToggle, activeFileId, closeFile}: TopPanelProps) {
   const [isSaving, setIsSaving] = React.useState(false);
   const { showSuccess } = useNotification();
+  const { t } = useLanguage();
 
   const handleSave = async () => {
     setIsSaving(true);
     const success = await onSave();
     if (success) {
-        showSuccess("Файл успешно сохранен!");
+        showSuccess(t.topPanel.fileSaved);
     }
     setIsSaving(false);
   };
@@ -75,7 +77,7 @@ function TopPanel({ selected, onToggle, fileName, onSave, isLeftOpen, onLeftTogg
       }}
     >
       <Box sx={{ position: 'absolute', left: 16, display: 'flex', alignItems: 'center' }}>
-          <Tooltip title={isLeftOpen ? "Скрыть меню" : "Показать меню"}>
+          <Tooltip title={isLeftOpen ? t.topPanel.hideMenu : t.topPanel.showMenu}>
             <IconButton onClick={onLeftToggle} sx={{ color: 'text.secondary' }}>
                <MenuIcon />
             </IconButton>
@@ -109,7 +111,7 @@ function TopPanel({ selected, onToggle, fileName, onSave, isLeftOpen, onLeftTogg
                     </motion.div>
                 </AnimatePresence>
       {activeFileId ? 
-       (<Tooltip title={"Закрыть файл"}>
+       (<Tooltip title={t.topPanel.closeFile}>
             <IconButton className="close-button" onClick={closeFile} size="small"
             sx={{ 
                 mt: 0.1,
@@ -125,7 +127,7 @@ function TopPanel({ selected, onToggle, fileName, onSave, isLeftOpen, onLeftTogg
      <Box sx={{ position: 'absolute', right: 16, display: 'flex', alignItems: 'center', gap: 1 }}>
       
       {activeFileId ? (
-      <Tooltip title="Сохранить">
+      <Tooltip title={t.topPanel.save}>
       <IconButton
           onClick={handleSave}
           disabled={isSaving}
@@ -136,7 +138,7 @@ function TopPanel({ selected, onToggle, fileName, onSave, isLeftOpen, onLeftTogg
     </Tooltip>
     ) : (<div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}></div>)}
     {activeFileId ? (
-     <Tooltip title={`Сменить режим на ${selected ? 'редактирование' : 'чтение'}`}>
+     <Tooltip title={selected ? t.topPanel.switchToEdit : t.topPanel.switchToPreview}>
         <ToggleButton
         value="check"
         selected={selected}
@@ -155,7 +157,7 @@ function TopPanel({ selected, onToggle, fileName, onSave, isLeftOpen, onLeftTogg
     </Tooltip>
       ) : (<div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}></div>)}
 
-    <Tooltip title={isRightOpen ? "Скрыть панель" : "Показать панель"}>
+    <Tooltip title={isRightOpen ? t.topPanel.hidePanel : t.topPanel.showPanel}>
             <IconButton 
               onClick={onRightToggle}
               sx={{

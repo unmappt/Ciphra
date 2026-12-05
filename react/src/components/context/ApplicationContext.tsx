@@ -5,6 +5,7 @@ import { UserService } from '../../services/userService';
 import { ProjectService } from '../../services/projectService';
 import $api from '../../api/axios';
 import { useMediaQuery } from '@mui/material';
+import { useLanguage } from './LanguageContext';
 
 interface InitKeysResult {
     exchangePublicKey: string;
@@ -19,7 +20,7 @@ interface ApplicationContextType {
     currentProjectKey: CryptoKey | null;
     setCurrentProjectKey: React.Dispatch<React.SetStateAction<CryptoKey | null>>;
 
-    userData: User | { fullName: 'Загрузка...', email: '', salt: '' };
+    userData: User | { fullName: string; email: string; salt: string };
     refreshUserData: () => Promise<void>;
 
     projectData: Project;
@@ -61,13 +62,14 @@ interface ApplicationContextType {
 const ApplicationContext = createContext<ApplicationContextType | null>(null);
 
 export const ApplicationProvider = ({ children }: { children: React.ReactNode }) => {
+    const { t } = useLanguage();
     const [masterKey, setMasterKey] = useState<CryptoKey | null>(null);
 
     const [exchangeKey, setExchangeKey] = useState<CryptoKey | null>(null);
     const [currentProjectKey, setCurrentProjectKey] = useState<CryptoKey | null>(null);
     
-    const [userData, setUserData] = useState<User>({ fullName: 'Загрузка...', email: '', salt: '', orbColor1: 'rgba(112, 112, 112, 0)', orbColor2: 'rgba(112, 112, 112, 0)', theme: ApplicationTheme.Auto, mode: PerformanceMode.On });
-    const [projectData, setProjectData] = useState<Project>({ id: "123", name: 'Загрузка...', iv: "123", isPublic: false, priority: "Low", status: "Active", encryptedProjectKey: "", keyIv: "", role: 'Viewer'});
+    const [userData, setUserData] = useState<User>({ fullName: t.common.loading, email: '', salt: '', orbColor1: 'rgba(112, 112, 112, 0)', orbColor2: 'rgba(112, 112, 112, 0)', theme: ApplicationTheme.Auto, mode: PerformanceMode.On });
+    const [projectData, setProjectData] = useState<Project>({ id: "123", name: t.common.loading, iv: "123", isPublic: false, priority: "Low", status: "Active", encryptedProjectKey: "", keyIv: "", role: 'Viewer'});
     
     const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
 
@@ -109,7 +111,7 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
             if (data.mode) setMode(data.mode);
         } catch (error) {
             console.error("Ошибка обновления данных пользователя", error);
-            setUserData({ fullName: 'Гость', email: 'Ошибка загрузки', salt: '', orbColor1: 'rgba(140, 0, 0, 0.52)', orbColor2: 'rgba(140, 0, 0, 0.52)', theme: ApplicationTheme.Auto, mode: PerformanceMode.On });
+            setUserData({ fullName: t.common.guest, email: t.common.loadError, salt: '', orbColor1: 'rgba(140, 0, 0, 0.52)', orbColor2: 'rgba(140, 0, 0, 0.52)', theme: ApplicationTheme.Auto, mode: PerformanceMode.On });
         }
     };
     
@@ -125,7 +127,7 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
                     const clearName = await DCrypto.decrypt(p.name, p.iv, pKey);
                     return { ...p, name: clearName };
                 } catch (e) {
-                    return { ...p, name: "Ошибка расшифровки" };
+                    return { ...p, name: t.common.decryptError };
                 }
             }));
             setProjects(decryptedProjects);
@@ -151,7 +153,7 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
                     }));
 
                     return { ...f, name, links: f.links || [], tags: decryptedTags.map((t, i) => ({ index: rawTags[i].index, encryptedName: rawTags[i].encryptedName, iv: rawTags[i].iv, decryptedName: t })) || [] };
-                } catch { return { ...f, name: "Ошибка расшифровки" }; }
+                } catch { return { ...f, name: t.common.decryptError }; }
             }));
             setProjectFiles(decryptedFiles);
         } catch (err) {
@@ -177,7 +179,7 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
         setProjectFiles([]);
         setProjectData({    
             id: "123", 
-            name: 'Загрузка...', 
+            name: t.common.loading, 
             iv: "123", 
             isPublic: false, 
             priority: "Low", 
@@ -203,8 +205,8 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
 
                 if (data.isPublic && !masterKey) {
                     setUserData({ 
-                        fullName: "Гость", 
-                        email: 'Без регистрации', 
+                        fullName: t.common.guest, 
+                        email: t.common.noRegistration, 
                         salt: '', 
                         orbColor1: 'rgba(100, 100, 100, 0)', 
                         orbColor2: 'rgba(100, 100, 100, 0)', 
@@ -231,7 +233,7 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
                 refreshProjectFiles(currentProjectId, pKey);
             } catch (cryptoErr) {   
                 console.error("ОШИБКА ДЕШИФРОВКИ КЛЮЧА ПРОЕКТА:", cryptoErr);
-                setProjectData(prev => ({ ...prev, name: "Ошибка доступа" }));
+                setProjectData(prev => ({ ...prev, name: t.common.accessError }));
             }
         });
 
@@ -274,7 +276,7 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
 
         if (!encExchangeKey || !exchangeIv) {
             console.warn("У пользователя отсутствуют ключи обмена");
-            alert("Отсутствуют ключи обмена")
+            alert(t.common.missingExchangeKeys);
             return; 
         }
 
@@ -288,7 +290,7 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
         setExchangeKey(null);
 
         setUserData({ 
-            fullName: 'Загрузка...', 
+            fullName: t.common.loading, 
             email: '', 
             salt: '', 
             orbColor1: 'rgba(0, 0, 0, 0)', 

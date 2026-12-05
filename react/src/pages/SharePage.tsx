@@ -4,6 +4,7 @@ import { DCrypto } from '../services/cryptoService';
 import { ProjectService } from '../services/projectService';
 import { Box } from '@mui/material';
 import { useApplication } from '../components/context/ApplicationContext';
+import { useLanguage } from '../components/context/LanguageContext';
 import LeftSidebarFiles from '../components/widgets/LeftSidebarFiles';
 import ContentPanel from '../components/widgets/ContentPanel';
 import TopPanel from '../components/widgets/TopPanel';
@@ -16,6 +17,7 @@ const MotionBox = motion.create(Box);
 
 export default function SharePage() {
     const { projectId } = useParams();
+    const { t } = useLanguage();
     const { 
         setProjectData, 
         setCurrentProjectKey, 
@@ -63,7 +65,7 @@ export default function SharePage() {
 
             } catch (e) {
                 console.error("Ошибка доступа по ссылке", e);
-                setFileName("Ошибка доступа");
+                setFileName(t.common.accessError);
             }
         };
 
@@ -106,7 +108,7 @@ export default function SharePage() {
 
                 } catch (cryptoError) {
                     console.error("Ошибка дешифрации:", cryptoError);
-                    setFileName("Ошибка доступа");
+                    setFileName(t.common.accessError);
                 }
             }
         } catch (e) {

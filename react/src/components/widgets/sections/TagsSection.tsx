@@ -1,18 +1,20 @@
 import { Box, Stack, Typography } from "@mui/material";
 import TagIcon from '@mui/icons-material/Tag';
+import { useLanguage } from "../../context/LanguageContext";
 
 interface TagsSectionProps {
     tags: string[]; 
 }
 
 function TagsSection({ tags }: TagsSectionProps) {
+    const { t } = useLanguage();
 
     return(
         <Box sx={{ p: 2 }}>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
                 <TagIcon sx={{ fontSize: 18, opacity: 0.5 }} />
                 <Typography variant='caption' sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1, opacity: 0.7 }}>
-                    Теги
+                    {t.sections.tags}
                 </Typography>
             </Stack>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, px: 1 }}>
@@ -32,7 +34,7 @@ function TagsSection({ tags }: TagsSectionProps) {
                 #{tag}
                 </Typography>
             )) : (
-                <Typography variant="caption" sx={{ opacity: 0.3 }}>Нет тегов</Typography>
+                <Typography variant="caption" sx={{ opacity: 0.3 }}>{t.sections.noTags}</Typography>
             )}
             </Box>
         </Box>

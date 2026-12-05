@@ -20,6 +20,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { MarkdownCommand } from './ToolsPanel';
 import { memo } from 'react';
 import { useApplication } from '../context/ApplicationContext';
+import { useLanguage } from '../context/LanguageContext';
 import ProjectSettings from './views/ProjectSettings';
 import { ProjectService } from '../../services/projectService';
 import { DCrypto } from '../../services/cryptoService';
@@ -120,6 +121,7 @@ const ContentPanel = memo(forwardRef<ContentPanelHandle, ContentPanelProps>((pro
 
    const { currentProjectKey } = useApplication();
     const { mode, currentTheme } = useApplication();
+    const { t } = useLanguage();
 
     const glowAnimation = `
   @keyframes borderPulse {
@@ -380,7 +382,7 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', p: 2 }}>
             <img 
                 src={value} 
-                alt="Просмотр" 
+                alt={t.editor.previewAlt} 
                 style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: '12px', objectFit: 'contain' }} 
             />
         </Box>

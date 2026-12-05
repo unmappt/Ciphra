@@ -36,7 +36,7 @@ const  RightSidebar = React.forwardRef<RightSidebarHandle, RightSidebarProps>((p
   const [openShareDialog, setOpenShareDialog] = useState(false);
 
   const loadHistory = async () => {
-      if (!userData || userData.email === 'Без регистрации') {
+      if (!userData || !localStorage.getItem('token') || userData.email === 'Без регистрации' || userData.email === 'No registration') {
          setHistory([]);  
          return;
       }

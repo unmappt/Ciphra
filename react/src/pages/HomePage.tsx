@@ -9,10 +9,10 @@ import {
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { CiphraLogoMark } from '../components/common/CiphraLogo';
+import { useLanguage } from '../components/context/LanguageContext';
 import './HomePage.css';
 
 const GITHUB_URL = 'https://github.com/unmappt/ciphra';
-const CIPHER_TARGET = 'unreadable.';
 const CIPHER_CHARS = '0123456789ABCDEF#%&*';
 
 interface GraphEdge {
@@ -29,8 +29,10 @@ interface HeroDoc {
   folder: string;
   name: string;
   nodeId: string;
-  heading: string;
-  body: string;
+  headingEn: string;
+  headingRu: string;
+  bodyEn: string;
+  bodyRu: string;
   mathOrCode: string;
   ciphertextPreview: string;
 }
@@ -39,20 +41,24 @@ interface Mod01NodeMeta {
   id: string;
   label: string;
   links: number;
-  status: string;
+  statusEn: string;
+  statusRu: string;
 }
 
 interface TimelineSnapshot {
   id: string;
   time: string;
-  author: string;
+  authorEn: string;
+  authorRu: string;
   diff: string;
   iv: string;
 }
 
 interface PipelinePreset {
-  label: string;
-  text: string;
+  labelEn: string;
+  labelRu: string;
+  textEn: string;
+  textRu: string;
 }
 
 const HERO_DOCS: HeroDoc[] = [
@@ -61,9 +67,14 @@ const HERO_DOCS: HeroDoc[] = [
     folder: 'ROOT',
     name: 'Welcome.md',
     nodeId: 'welcome',
-    heading: 'Welcome to Ciphra',
-    body: 'Everything you write is encrypted with AES-256-GCM inside your browser before a single byte leaves your device.',
-    mathOrCode: 'K_master = PBKDF2(password, salt, 100_000, SHA-256)\nIV       = crypto.getRandomValues(new Uint8Array(12))',
+    headingEn: 'Welcome to Ciphra',
+    headingRu: 'Добро пожаловать в Ciphra',
+    bodyEn:
+      'Everything you write is encrypted with AES-256-GCM inside your browser before a single byte leaves your device.',
+    bodyRu:
+      'Всё, что вы пишете, шифруется по алгоритму AES-256-GCM прямо в браузере ещё до отправки на сервер.',
+    mathOrCode:
+      'K_master = PBKDF2(password, salt, 100_000, SHA-256)\nIV       = crypto.getRandomValues(new Uint8Array(12))',
     ciphertextPreview:
       'v1:AES-GCM:iv=8f3a91c204e711d0ab42f91e:tag=991c7e4a:payload=QmFzZTY0RW5jcnlwdGVkUGF5bG9hZEZvcldlbGNvbWVOb3RlV2l0aEFFUzI1NkdDTQ==',
   },
@@ -72,8 +83,12 @@ const HERO_DOCS: HeroDoc[] = [
     folder: 'ALGEBRA',
     name: 'Group Axioms.md',
     nodeId: 'math',
-    heading: 'Group Axioms & Symmetry',
-    body: 'A group (G, *) satisfies closure, associativity, identity element e, and inverse a^-1 for every element a in G.',
+    headingEn: 'Group Axioms & Symmetry',
+    headingRu: 'Аксиомы групп и симметрия',
+    bodyEn:
+      'A group (G, *) satisfies closure, associativity, identity element e, and inverse a^-1 for every element a in G.',
+    bodyRu:
+      'Группа (G, *) удовлетворяет замкнутости, ассоциативности, наличию единицы e и обратного элемента a^-1.',
     mathOrCode: '∀ a, b, c ∈ G : (a * b) * c = a * (b * c)\n∃ e ∈ G : e * a = a * e = a',
     ciphertextPreview:
       'v1:AES-GCM:iv=4d2e88a1c7f09312e5b108ca:tag=72b0f1d3:payload=R3JvdXBBeGlvbXNFbmNyeXB0ZWRDbGllbnRTaWRlV2l0aFBlclByb2plY3RLZXk=',
@@ -83,8 +98,12 @@ const HERO_DOCS: HeroDoc[] = [
     folder: 'LINEAR ALGEBRA',
     name: 'Vector Spaces.md',
     nodeId: 'linear',
-    heading: 'Vector Spaces over Field F',
-    body: 'Linear combinations and span define subspaces; basis cardinality gives the invariant dimension dim(V).',
+    headingEn: 'Vector Spaces over Field F',
+    headingRu: 'Векторные пространства над полем F',
+    bodyEn:
+      'Linear combinations and span define subspaces; basis cardinality gives the invariant dimension dim(V).',
+    bodyRu:
+      'Линейные комбинации задают подпространства, а мощность базиса определяет инвариантную размерность dim(V).',
     mathOrCode: 'dim(V) = dim(ker T) + dim(im T)  // Rank-Nullity\n⟨u, v⟩ = ∑ u_i · v̄_i',
     ciphertextPreview:
       'v1:AES-GCM:iv=1c90a4f8e23b66d17802be44:tag=41e9a82c:payload=VmVjdG9yU3BhY2VzQW5kTGluZWFyTWFwc0VuY3J5cHRlZEluQnJvd3Nlcg==',
@@ -94,8 +113,12 @@ const HERO_DOCS: HeroDoc[] = [
     folder: 'ORTHOGONALITY',
     name: 'Spectral Theorem.md',
     nodeId: 'references',
-    heading: 'Spectral Decomposition',
-    body: 'Every real symmetric matrix admits an orthonormal eigenbasis such that A = Q Λ Qᵀ with real eigenvalues.',
+    headingEn: 'Spectral Decomposition',
+    headingRu: 'Спектральное разложение',
+    bodyEn:
+      'Every real symmetric matrix admits an orthonormal eigenbasis such that A = Q Λ Qᵀ with real eigenvalues.',
+    bodyRu:
+      'Каждая вещественная симметричная матрица приводится к диагональному виду A = Q Λ Qᵀ в ортонормированном базисе.',
     mathOrCode: 'A = Q · diag(λ₁, λ₂, …, λₙ) · Qᵀ\nQᵀ Q = I',
     ciphertextPreview:
       'v1:AES-GCM:iv=7b55d102a984fc1360e9112b:tag=c804e17a:payload=U3BlY3RyYWxUaGVvcmVtT3J0aG9nb25hbEVpZ2VuYmFzaXNDaXBoZXJ0ZXh0',
@@ -138,35 +161,75 @@ const MOD01_PULSE_PATHS = [
 ];
 
 const MOD01_NODE_META: Record<string, Mod01NodeMeta> = {
-  n1: { id: 'n1', label: 'CRYPTO_SPEC', links: 12, status: 'DECRYPTED' },
-  n2: { id: 'n2', label: 'CORE_HUB', links: 24, status: 'DECRYPTED' },
-  n3: { id: 'n3', label: 'KATEX_MATH', links: 8, status: 'DECRYPTED' },
-  n4: { id: 'n4', label: 'HISTORY_LOG', links: 6, status: 'DECRYPTED' },
-  n5: { id: 'n5', label: 'TAG_INDEX', links: 17, status: 'HASHED' },
-  n6: { id: 'n6', label: 'ARCHIVE_03', links: 3, status: 'SEALED' },
-  n7: { id: 'n7', label: 'SHARE_LINK', links: 2, status: 'PUBLIC_KEY' },
-  n8: { id: 'n8', label: 'RSA_VAULT', links: 5, status: 'WRAPPED' },
+  n1: { id: 'n1', label: 'CRYPTO_SPEC', links: 12, statusEn: 'DECRYPTED', statusRu: 'РАСШИФРОВАНО' },
+  n2: { id: 'n2', label: 'CORE_HUB', links: 24, statusEn: 'DECRYPTED', statusRu: 'РАСШИФРОВАНО' },
+  n3: { id: 'n3', label: 'KATEX_MATH', links: 8, statusEn: 'DECRYPTED', statusRu: 'РАСШИФРОВАНО' },
+  n4: { id: 'n4', label: 'HISTORY_LOG', links: 6, statusEn: 'DECRYPTED', statusRu: 'РАСШИФРОВАНО' },
+  n5: { id: 'n5', label: 'TAG_INDEX', links: 17, statusEn: 'HASHED', statusRu: 'ХЕШ SHA-256' },
+  n6: { id: 'n6', label: 'ARCHIVE_03', links: 3, statusEn: 'SEALED', statusRu: 'ЗАШИФРОВАНО' },
+  n7: { id: 'n7', label: 'SHARE_LINK', links: 2, statusEn: 'PUBLIC_KEY', statusRu: 'ПУБЛИЧНАЯ' },
+  n8: { id: 'n8', label: 'RSA_VAULT', links: 5, statusEn: 'WRAPPED', statusRu: 'RSA-ОБЁРТКА' },
 };
 
 const TIMELINE_SNAPSHOTS: TimelineSnapshot[] = [
-  { id: 's1', time: '23:08', author: 'You · Encrypted snapshot', diff: '+142B', iv: '8f3a...1c' },
-  { id: 's2', time: '22:41', author: 'You · Encrypted snapshot', diff: '+88B', iv: '4d2e...09' },
-  { id: 's3', time: '22:14', author: 'You · Encrypted snapshot', diff: '+310B', iv: '1c90...7a' },
-  { id: 's4', time: '21:52', author: 'You · Initial revision', diff: '+64B', iv: '7b55...e2' },
+  {
+    id: 's1',
+    time: '23:08',
+    authorEn: 'You · Encrypted snapshot',
+    authorRu: 'Вы · Шифрованный снимок',
+    diff: '+142B',
+    iv: '8f3a...1c',
+  },
+  {
+    id: 's2',
+    time: '22:41',
+    authorEn: 'You · Encrypted snapshot',
+    authorRu: 'Вы · Шифрованный снимок',
+    diff: '+88B',
+    iv: '4d2e...09',
+  },
+  {
+    id: 's3',
+    time: '22:14',
+    authorEn: 'You · Encrypted snapshot',
+    authorRu: 'Вы · Шифрованный снимок',
+    diff: '+310B',
+    iv: '1c90...7a',
+  },
+  {
+    id: 's4',
+    time: '21:52',
+    authorEn: 'You · Initial revision',
+    authorRu: 'Вы · Первая версия',
+    diff: '+64B',
+    iv: '7b55...e2',
+  },
 ];
 
 const PIPELINE_PRESETS: PipelinePreset[] = [
   {
-    label: 'Math Note',
-    text: 'Linear Algebra\nStudy notes and references.\nVector spaces, eigenvalues, and orthogonal proofs.',
+    labelEn: 'Math Note',
+    labelRu: 'Математика',
+    textEn:
+      'Linear Algebra\nStudy notes and references.\nVector spaces, eigenvalues, and orthogonal proofs.',
+    textRu:
+      'Линейная алгебра\nКонспект и ссылки.\nВекторные пространства, собственные значения и ортогональность.',
   },
   {
-    label: 'API Secret',
-    text: '# Production Vault\nROTATION_KEY=ciphra_live_9481a0f3\nOWNER=security@ciphra.dev',
+    labelEn: 'API Secret',
+    labelRu: 'Секрет API',
+    textEn:
+      '# Production Vault\nROTATION_KEY=ciphra_live_9481a0f3\nOWNER=security@ciphra.dev',
+    textRu:
+      '# Рабочий сейф\nROTATION_KEY=ciphra_live_9481a0f3\nOWNER=security@ciphra.dev',
   },
   {
-    label: 'Zero-Knowledge',
-    text: 'Only ciphertext and a random 96-bit IV ever reach the ASP.NET backend or MariaDB storage.',
+    labelEn: 'Zero-Knowledge',
+    labelRu: 'Zero-Knowledge',
+    textEn:
+      'Only AES-256-GCM ciphertext and a random 96-bit IV ever reach the server.',
+    textRu:
+      'На сервер попадает только шифротекст AES-256-GCM и случайный 96-битный IV.',
   },
 ];
 
@@ -228,6 +291,10 @@ function FileDocIcon() {
 }
 
 function HomePage() {
+  const { language, setLanguage } = useLanguage();
+  const isRu = language === 'ru';
+  const cipherTarget = isRu ? 'нечитаемыми.' : 'unreadable.';
+
   const rootRef = useRef<HTMLDivElement>(null);
   const hudCoordsRef = useRef<HTMLSpanElement>(null);
   const heroStageRef = useRef<HTMLDivElement>(null);
@@ -239,7 +306,7 @@ function HomePage() {
   const syncTimerRef = useRef<number | null>(null);
   const restoreTimerRef = useRef<number | null>(null);
 
-  const [cipherText, setCipherText] = useState(CIPHER_TARGET);
+  const [scrambledText, setScrambledText] = useState<string | null>(null);
   const [activeDocId, setActiveDocId] = useState<string>('welcome');
   const [showHeroCipher, setShowHeroCipher] = useState(false);
   const [heroSyncing, setHeroSyncing] = useState(false);
@@ -255,7 +322,9 @@ function HomePage() {
   const [copied, setCopied] = useState(false);
   const [mod05PerfMode, setMod05PerfMode] = useState(false);
 
-  const [livePlaintext, setLivePlaintext] = useState<string>(PIPELINE_PRESETS[0].text);
+  const [livePlaintext, setLivePlaintext] = useState<string>(
+    isRu ? PIPELINE_PRESETS[0].textRu : PIPELINE_PRESETS[0].textEn,
+  );
   const [liveCiphertext, setLiveCiphertext] = useState<string>(
     'QmFzZTY0LWVuY2lwaGVyZWQgYmxvY2s9a8f2c1e9d4b7a0f3c6e8d1a4b7f0cmVuZGVyZWQi',
   );
@@ -338,7 +407,7 @@ function HomePage() {
 
   const runScramble = useCallback(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setCipherText(CIPHER_TARGET);
+      setScrambledText(null);
       return;
     }
 
@@ -351,25 +420,25 @@ function HomePage() {
     const totalFrames = 18;
     scrambleTimerRef.current = window.setInterval(() => {
       frame += 1;
-      const revealed = Math.floor((frame / totalFrames) * CIPHER_TARGET.length);
+      const revealed = Math.floor((frame / totalFrames) * cipherTarget.length);
       let out = '';
-      for (let i = 0; i < CIPHER_TARGET.length; i += 1) {
+      for (let i = 0; i < cipherTarget.length; i += 1) {
         if (i < revealed) {
-          out += CIPHER_TARGET[i];
+          out += cipherTarget[i];
         } else {
           out += CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
         }
       }
-      setCipherText(out);
+      setScrambledText(out);
       if (frame >= totalFrames) {
-        setCipherText(CIPHER_TARGET);
+        setScrambledText(null);
         if (scrambleTimerRef.current !== null) {
           window.clearInterval(scrambleTimerRef.current);
           scrambleTimerRef.current = null;
         }
       }
     }, 32);
-  }, []);
+  }, [cipherTarget]);
 
   const computeEncryptedPayload = useCallback(async (text: string) => {
     const encoder = new TextEncoder();
@@ -428,6 +497,14 @@ function HomePage() {
     [computeEncryptedPayload],
   );
 
+  const handleLanguageSwitch = useCallback(
+    (nextLang: 'en' | 'ru') => {
+      setScrambledText(null);
+      setLanguage(nextLang);
+    },
+    [setLanguage],
+  );
+
   useEffect(() => {
     const previousScrollBehavior = document.documentElement.style.scrollBehavior;
     document.documentElement.style.scrollBehavior = 'smooth';
@@ -452,7 +529,9 @@ function HomePage() {
 
   useEffect(() => {
     let cancelled = false;
-    void computeEncryptedPayload(PIPELINE_PRESETS[0].text).then((res) => {
+    void computeEncryptedPayload(
+      isRu ? PIPELINE_PRESETS[0].textRu : PIPELINE_PRESETS[0].textEn,
+    ).then((res) => {
       if (!cancelled) {
         setLiveIvHex(res.ivHex);
         setLiveByteLen(res.byteLen);
@@ -462,7 +541,7 @@ function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, [computeEncryptedPayload]);
+  }, [computeEncryptedPayload, isRu]);
 
   useEffect(() => {
     const routePath = pipeRouteRef.current;
@@ -543,11 +622,10 @@ function HomePage() {
       <div className="ambient-orb orb-2" aria-hidden="true" />
 
       <div className="page-wrap">
-
         <header className="nav-outer">
           <nav className="navbar" aria-label="Primary">
             <a href="#workspace" className="nav-brand">
-              <CiphraLogoMark width={28} height={26} />
+              <CiphraLogoMark width={26} height={24} />
               <span className="brand-wordmark">CIPHRA</span>
               <span className="brand-version">v1.0 // E2EE</span>
             </a>
@@ -555,22 +633,22 @@ function HomePage() {
             <ul className="nav-links">
               <li>
                 <a href="#workspace" className="nav-link">
-                  [01] WORKSPACE
+                  [01] {isRu ? 'РЕДАКТОР' : 'WORKSPACE'}
                 </a>
               </li>
               <li>
                 <a href="#capabilities" className="nav-link">
-                  [02] GRAPH
+                  [02] {isRu ? 'ГРАФ' : 'GRAPH'}
                 </a>
               </li>
               <li>
                 <a href="#pipeline" className="nav-link">
-                  [03] CRYPTO
+                  [03] {isRu ? 'ШИФР' : 'CRYPTO'}
                 </a>
               </li>
               <li>
                 <a href="#specs" className="nav-link">
-                  [04] SPECS
+                  [04] {isRu ? 'СТЕК' : 'SPECS'}
                 </a>
               </li>
             </ul>
@@ -579,18 +657,36 @@ function HomePage() {
               <span className="nav-hud" ref={hudCoordsRef} aria-hidden="true">
                 X:0000 Y:0000
               </span>
+
+              <div className="nav-lang-switch" role="group" aria-label="Language switcher">
+                <button
+                  type="button"
+                  onClick={() => handleLanguageSwitch('en')}
+                  className={`nav-lang-btn${!isRu ? ' active' : ''}`}
+                >
+                  EN
+                </button>
+                <span className="nav-lang-sep">/</span>
+                <button
+                  type="button"
+                  onClick={() => handleLanguageSwitch('ru')}
+                  className={`nav-lang-btn${isRu ? ' active' : ''}`}
+                >
+                  RU
+                </button>
+              </div>
+
               <Link to={signInRoute} className="nav-signin">
-                {isAuthenticated ? 'Workspace' : 'Sign In'}
+                {isAuthenticated ? (isRu ? 'Редактор' : 'Workspace') : isRu ? 'Войти' : 'Sign In'}
               </Link>
               <Link to={workspaceRoute} className="nav-launch">
-                Launch App
+                {isRu ? 'Открыть' : 'Launch App'}
               </Link>
             </div>
           </nav>
         </header>
 
         <main>
-
           <section className="hero" id="workspace">
             <motion.div
               className="hero-header"
@@ -600,27 +696,36 @@ function HomePage() {
             >
               <div className="eyebrow-pill">
                 <span className="live-pulse-dot" aria-hidden="true" />
-                <span>FIG. 00 // ZERO-KNOWLEDGE MARKDOWN ENGINE</span>
+                <span>
+                  {isRu
+                    ? 'FIG. 00 // ZERO-KNOWLEDGE MARKDOWN ДВИЖОК'
+                    : 'FIG. 00 // ZERO-KNOWLEDGE MARKDOWN ENGINE'}
+                </span>
               </div>
 
               <h1 className="hero-headline">
-                <span className="hero-line-mask hero-line-gradient">Private knowledge.</span>
+                <span className="hero-line-mask hero-line-gradient">
+                  {isRu ? 'Личные заметки.' : 'Private knowledge.'}
+                </span>
                 <span className="hero-line-mask">
-                  <span className="hero-line-gradient">Engineered to stay </span>
+                  <span className="hero-line-gradient">
+                    {isRu ? 'Созданы оставаться ' : 'Engineered to stay '}
+                  </span>
                   <span className="hero-cipher-word" onMouseEnter={runScramble}>
-                    {cipherText}
+                    {scrambledText ?? cipherTarget}
                   </span>
                 </span>
               </h1>
 
               <p className="hero-sub">
-                Client-side encrypted Markdown notes, 2D force-directed knowledge graphs, and version
-                history — built on native Web Crypto API.
+                {isRu
+                  ? 'Markdown-заметки с клиентским шифрованием, интерактивный 2D-граф знаний и история версий — на нативном Web Crypto API.'
+                  : 'Client-side encrypted Markdown notes, 2D force-directed knowledge graphs, and version history — built on native Web Crypto API.'}
               </p>
 
               <div className="hero-cta-row">
                 <Link to={workspaceRoute} className="btn-primary">
-                  Start Writing <span className="arrow">→</span>
+                  {isRu ? 'Начать работу' : 'Start Writing'} <span className="arrow">→</span>
                 </Link>
                 <a
                   href={GITHUB_URL}
@@ -628,12 +733,8 @@ function HomePage() {
                   rel="noopener noreferrer"
                   className="btn-secondary"
                 >
-                  GitHub Source
+                  {isRu ? 'Исходный код GitHub' : 'GitHub Source'}
                 </a>
-              </div>
-
-              <div className="hero-hint">
-                Interactive preview below — click any file, graph node, or toggle RAW CIPHER
               </div>
             </motion.div>
 
@@ -649,12 +750,14 @@ function HomePage() {
 
                 <div className="dim-right" aria-hidden="true">
                   <div className="dim-right-line" />
-                  <span className="dim-right-label">560px</span>
+                  <span className="dim-right-label">500px</span>
                 </div>
 
                 <div className="dim-bottom" aria-hidden="true">
                   <div className="dim-bottom-line" />
-                  <span className="dim-fig">FIG. 01 // LIVE WORKSPACE PREVIEW</span>
+                  <span className="dim-fig">
+                    {isRu ? 'FIG. 01 // ЖИВОЕ ПРЕВЬЮ РЕДАКТОРА' : 'FIG. 01 // LIVE WORKSPACE PREVIEW'}
+                  </span>
                   <span className="dim-bottom-label">1120px</span>
                 </div>
 
@@ -664,7 +767,6 @@ function HomePage() {
                   aria-label="Ciphra encrypted workspace preview"
                   onPointerMove={handleGlassPointerMove}
                 >
-
                   <div className="ws-titlebar">
                     <div className="ws-dots" aria-hidden="true">
                       <span className="ws-dot" />
@@ -693,12 +795,11 @@ function HomePage() {
                       className={`ws-cipher-toggle${showHeroCipher ? ' active' : ''}`}
                       onClick={() => setShowHeroCipher((prev) => !prev)}
                     >
-                      {showHeroCipher ? 'PLAINTEXT' : 'RAW CIPHER'}
+                      {showHeroCipher ? (isRu ? 'ТЕКСТ' : 'PLAINTEXT') : isRu ? 'ШИФР' : 'RAW CIPHER'}
                     </button>
                   </div>
 
                   <div className="ws-body">
-
                     <aside className="ws-tree" aria-label="Workspace files">
                       <div className="ws-search">
                         <svg
@@ -715,7 +816,7 @@ function HomePage() {
                           <circle cx="11" cy="11" r="7" />
                           <line x1="20" y1="20" x2="16.5" y2="16.5" />
                         </svg>
-                        <span>Search notes...</span>
+                        <span>{isRu ? 'Поиск заметок...' : 'Search notes...'}</span>
                       </div>
 
                       <div className="ws-folder">WORKSPACE</div>
@@ -781,7 +882,11 @@ function HomePage() {
                           <span className="ws-caret" aria-hidden="true" />
                         </div>
                         <span className="ws-doc-badge">
-                          {showHeroCipher ? 'SERVER BLOB' : `${activeDoc.folder} · AES-GCM`}
+                          {showHeroCipher
+                            ? isRu
+                              ? 'ДАННЫЕ НА СЕРВЕРЕ'
+                              : 'SERVER BLOB'
+                            : `${activeDoc.folder} · AES-GCM`}
                         </span>
                       </div>
 
@@ -799,7 +904,9 @@ function HomePage() {
                       {showHeroCipher ? (
                         <div className="ws-cipher-box">
                           <div className="ws-cipher-label">
-                            TRANSMITTED PAYLOAD // IV {heroIv}
+                            {isRu
+                              ? `ПЕРЕДАННЫЙ ШИФР // IV ${heroIv}`
+                              : `TRANSMITTED PAYLOAD // IV ${heroIv}`}
                           </div>
                           <div>{activeDoc.ciphertextPreview}</div>
                         </div>
@@ -811,8 +918,8 @@ function HomePage() {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.2 }}
                         >
-                          <h3>{activeDoc.heading}</h3>
-                          <p>{activeDoc.body}</p>
+                          <h3>{isRu ? activeDoc.headingRu : activeDoc.headingEn}</h3>
+                          <p>{isRu ? activeDoc.bodyRu : activeDoc.bodyEn}</p>
                           <pre className="ws-doc-code">{activeDoc.mathOrCode}</pre>
                         </motion.div>
                       )}
@@ -1026,7 +1133,7 @@ function HomePage() {
 
                   <div className="ws-statusbar">
                     <div className="ws-status-left">
-                      <span>ENCRYPTED</span>
+                      <span>{isRu ? 'ЗАШИФРОВАНО' : 'ENCRYPTED'}</span>
                       <span>IV {heroIv}</span>
                     </div>
                     <div>AES-256-GCM · {activeDoc.name}</div>
@@ -1034,12 +1141,12 @@ function HomePage() {
                       {heroSyncing ? (
                         <>
                           <span className="ws-spinner" aria-hidden="true" />
-                          <span>ENCRYPTING</span>
+                          <span>{isRu ? 'ШИФРУЕМ' : 'ENCRYPTING'}</span>
                         </>
                       ) : (
                         <>
                           <span className="ws-status-dot" aria-hidden="true" />
-                          <span>SYNCED</span>
+                          <span>{isRu ? 'СИНХРОНИЗИРОВАНО' : 'SYNCED'}</span>
                         </>
                       )}
                     </div>
@@ -1051,15 +1158,26 @@ function HomePage() {
 
           <section className="section-bento" id="capabilities">
             <div className="container">
-              <div className="eyebrow">SECTION 01 // CAPABILITIES</div>
+              <div className="eyebrow">
+                {isRu ? 'SECTION 01 // ВОЗМОЖНОСТИ' : 'SECTION 01 // CAPABILITIES'}
+              </div>
               <h2 className="section-title">
-                A complete knowledge system.
-                <br />
-                End-to-end encrypted. Zero plaintext.
+                {isRu ? (
+                  <>
+                    Полноценная база знаний.
+                    <br />
+                    Сквозное шифрование. Ноль открытого текста.
+                  </>
+                ) : (
+                  <>
+                    A complete knowledge system.
+                    <br />
+                    End-to-end encrypted. Zero plaintext.
+                  </>
+                )}
               </h2>
 
               <div className="bento-grid">
-
                 <motion.article
                   className="glass-panel bento-card mod-01"
                   onPointerMove={handleGlassPointerMove}
@@ -1070,25 +1188,37 @@ function HomePage() {
                 >
                   <div className="mod-01-copy">
                     <div>
-                      <div className="bento-tag">MOD. 01 — 2D KNOWLEDGE GRAPH</div>
+                      <div className="bento-tag">
+                        {isRu ? 'MOD. 01 — 2D-ГРАФ ЗНАНИЙ' : 'MOD. 01 — 2D KNOWLEDGE GRAPH'}
+                      </div>
                       <h3 className="bento-title">
-                        Visualize how your knowledge
-                        <br />
-                        connects in real-time.
+                        {isRu ? (
+                          <>
+                            Визуализация связей
+                            <br />в реальном времени.
+                          </>
+                        ) : (
+                          <>
+                            Visualize how your knowledge
+                            <br />
+                            connects in real-time.
+                          </>
+                        )}
                       </h3>
                       <p className="bento-desc">
-                        Force-directed 2D graph visualizes your projects, notes, bi-directional
-                        links, and tags in real time — decrypted purely in your browser with tunable
-                        physics.
+                        {isRu
+                          ? 'Силовой 2D-граф связывает проекты, заметки, обратные ссылки и теги прямо в браузере с настройкой физики.'
+                          : 'Force-directed 2D graph visualizes your projects, notes, bi-directional links, and tags in real time — decrypted purely in your browser with tunable physics.'}
                       </p>
                     </div>
 
                     <div className="mod01-telemetry">
                       <span>
-                        NODE: <strong>{activeMod01Meta.label}</strong>
+                        {isRu ? 'УЗЕЛ' : 'NODE'}: <strong>{activeMod01Meta.label}</strong>
                       </span>
                       <span>
-                        {activeMod01Meta.links} LINKS · {activeMod01Meta.status}
+                        {activeMod01Meta.links} {isRu ? 'СВЯЗЕЙ' : 'LINKS'} ·{' '}
+                        {isRu ? activeMod01Meta.statusRu : activeMod01Meta.statusEn}
                       </span>
                     </div>
                   </div>
@@ -1468,25 +1598,36 @@ function HomePage() {
                           className={`bento-toggle-btn${mod02Mode === 'preview' ? ' active' : ''}`}
                           onClick={() => setMod02Mode('preview')}
                         >
-                          PREVIEW
+                          {isRu ? 'ПРОСМОТР' : 'PREVIEW'}
                         </button>
                         <button
                           type="button"
                           className={`bento-toggle-btn${mod02Mode === 'source' ? ' active' : ''}`}
                           onClick={() => setMod02Mode('source')}
                         >
-                          SOURCE
+                          {isRu ? 'КОД' : 'SOURCE'}
                         </button>
                       </div>
                     </div>
                     <h3 className="bento-title">
-                      Full Markdown with
-                      <br />
-                      live KaTeX math.
+                      {isRu ? (
+                        <>
+                          Markdown с живыми
+                          <br />
+                          формулами KaTeX.
+                        </>
+                      ) : (
+                        <>
+                          Full Markdown with
+                          <br />
+                          live KaTeX math.
+                        </>
+                      )}
                     </h3>
                     <p className="bento-desc">
-                      CodeMirror 6 editor with GitHub Flavored Markdown, syntax-highlighted code
-                      blocks, and live KaTeX math — encrypted before sync.
+                      {isRu
+                        ? 'Редактор CodeMirror 6 с GFM, подсветкой кода и рендером формул KaTeX — шифруется до синхронизации.'
+                        : 'CodeMirror 6 editor with GitHub Flavored Markdown, syntax-highlighted code blocks, and live KaTeX math — encrypted before sync.'}
                     </p>
                   </div>
 
@@ -1513,15 +1654,27 @@ function HomePage() {
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div>
-                    <div className="bento-tag">MOD. 03 — ENCRYPTED HISTORY</div>
+                    <div className="bento-tag">
+                      {isRu ? 'MOD. 03 — ШИФРОВАННАЯ ИСТОРИЯ' : 'MOD. 03 — ENCRYPTED HISTORY'}
+                    </div>
                     <h3 className="bento-title">
-                      Every edit preserved.
-                      <br />
-                      Every edit secure.
+                      {isRu ? (
+                        <>
+                          Каждая правка сохранена.
+                          <br />И надёжно зашифрована.
+                        </>
+                      ) : (
+                        <>
+                          Every edit preserved.
+                          <br />
+                          Every edit secure.
+                        </>
+                      )}
                     </h3>
                     <p className="bento-desc">
-                      Encrypted revision snapshots stored with timestamps and author metadata. Browse
-                      history and restore any state client-side.
+                      {isRu
+                        ? 'Зашифрованные снимки версий с временем и автором. Откатывайте документ на стороне клиента.'
+                        : 'Encrypted revision snapshots stored with timestamps and author metadata. Browse history and restore any state client-side.'}
                     </p>
                   </div>
 
@@ -1541,7 +1694,9 @@ function HomePage() {
                             <span className="timeline-ring" />
                             <span className="timeline-meta">
                               <span className="timeline-time">{snap.time}</span>
-                              <span className="timeline-author">{snap.author}</span>
+                              <span className="timeline-author">
+                                {isRu ? snap.authorRu : snap.authorEn}
+                              </span>
                             </span>
                             <span className="timeline-diff-chip">{snap.diff}</span>
                           </button>
@@ -1558,7 +1713,13 @@ function HomePage() {
                         className="timeline-restore-btn"
                         onClick={handleRestoreSnapshot}
                       >
-                        {restoredSnapshotId === selectedSnapshotId ? 'Restored ✓' : 'Restore'}
+                        {restoredSnapshotId === selectedSnapshotId
+                          ? isRu
+                            ? 'Восстановлено ✓'
+                            : 'Restored ✓'
+                          : isRu
+                          ? 'Откатить'
+                          : 'Restore'}
                       </button>
                     </div>
                   </div>
@@ -1573,22 +1734,37 @@ function HomePage() {
                   transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div>
-                    <div className="bento-tag">MOD. 04 — ZERO-KNOWLEDGE SHARE</div>
+                    <div className="bento-tag">
+                      {isRu ? 'MOD. 04 — ZERO-KNOWLEDGE ДОСТУП' : 'MOD. 04 — ZERO-KNOWLEDGE SHARE'}
+                    </div>
                     <h3 className="bento-title">
-                      Share notes without exposing
-                      <br />
-                      your encryption key.
+                      {isRu ? (
+                        <>
+                          Делитесь проектами, не раскрывая
+                          <br />
+                          ключ шифрования серверу.
+                        </>
+                      ) : (
+                        <>
+                          Share notes without exposing
+                          <br />
+                          your encryption key.
+                        </>
+                      )}
                     </h3>
                     <p className="bento-desc">
-                      Share read-only projects via links where the AES-256-GCM key lives only in the
-                      URL fragment, or invite collaborators via RSA-OAEP 2048 key wrapping.
+                      {isRu
+                        ? 'Публичные ссылки передают ключ AES-256-GCM только в URL-фрагменте (#), а соавторы получают доступ через RSA-OAEP 2048.'
+                        : 'Share read-only projects via links where the AES-256-GCM key lives only in the URL fragment, or invite collaborators via RSA-OAEP 2048 key wrapping.'}
                     </p>
                   </div>
 
                   <div>
                     <div className="share-example-box">
                       <div>
-                        <div className="share-label">CLIENT-ONLY SHARE URL</div>
+                        <div className="share-label">
+                          {isRu ? 'КЛИЕНТСКАЯ ССЫЛКА' : 'CLIENT-ONLY SHARE URL'}
+                        </div>
                         <div className="share-url-display">
                           {displayHost}/share/8f4e
                           <span className="hash-key">#{shareFragment}</span>
@@ -1596,10 +1772,13 @@ function HomePage() {
                       </div>
                       <div className="share-divider" aria-hidden="true" />
                       <div>
-                        <div className="share-label">SECURITY GUARANTEE</div>
+                        <div className="share-label">
+                          {isRu ? 'ГАРАНТИЯ ПРИВАТНОСТИ' : 'SECURITY GUARANTEE'}
+                        </div>
                         <p className="share-security-text">
-                          Browsers never send the #{shareFragment} fragment in HTTP requests.
-                          Decryption happens exclusively inside the recipient&apos;s browser.
+                          {isRu
+                            ? `Браузер никогда не отправляет фрагмент #${shareFragment} на сервер — расшифровка идёт только на стороне получателя.`
+                            : `Browsers never send the #${shareFragment} fragment in HTTP requests. Decryption happens exclusively inside the recipient's browser.`}
                         </p>
                       </div>
                     </div>
@@ -1629,7 +1808,7 @@ function HomePage() {
                         className="share-rotate-btn"
                         onClick={handleRotateShareKey}
                       >
-                        ROTATE KEY
+                        {isRu ? 'НОВЫЙ КЛЮЧ' : 'ROTATE KEY'}
                       </button>
                       <button
                         type="button"
@@ -1650,7 +1829,9 @@ function HomePage() {
                           <rect x="9" y="9" width="13" height="13" rx="2" />
                           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                         </svg>
-                        <span>{copied ? 'COPIED' : 'COPY'}</span>
+                        <span>
+                          {copied ? (isRu ? 'СКОПИРОВАНО' : 'COPIED') : isRu ? 'КОПИРОВАТЬ' : 'COPY'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -1665,15 +1846,30 @@ function HomePage() {
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div className="mod-05-copy">
-                    <div className="bento-tag">MOD. 05 — COLLABORATION &amp; THEMES</div>
+                    <div className="bento-tag">
+                      {isRu
+                        ? 'MOD. 05 — СОВМЕСТНАЯ РАБОТА И ТЕМЫ'
+                        : 'MOD. 05 — COLLABORATION & THEMES'}
+                    </div>
                     <h3 className="bento-title">
-                      RSA-wrapped collaboration.
-                      <br />
-                      Custom themes &amp; Performance Mode.
+                      {isRu ? (
+                        <>
+                          Обмен ключами по RSA.
+                          <br />
+                          Кастомные темы и Performance Mode.
+                        </>
+                      ) : (
+                        <>
+                          RSA-wrapped collaboration.
+                          <br />
+                          Custom themes &amp; Performance Mode.
+                        </>
+                      )}
                     </h3>
                     <p className="bento-desc">
-                      Wrap per-project AES keys with collaborators&apos; 2048-bit RSA-OAEP public
-                      keys. Customize ambient accent hues or switch to lightweight Performance Mode.
+                      {isRu
+                        ? 'Ключи проектов оборачиваются 2048-битным RSA-OAEP для соавторов. Настраивайте цвета или включайте лёгкий режим без блюра.'
+                        : "Wrap per-project AES keys with collaborators' 2048-bit RSA-OAEP public keys. Customize ambient accent hues or switch to lightweight Performance Mode."}
                     </p>
                   </div>
 
@@ -1687,11 +1883,21 @@ function HomePage() {
                     <div className={`mod05-preview ${mod05PerfMode ? 'mode-perf' : 'mode-glass'}`}>
                       <div className="mod05-preview-text">
                         <div className="cmd-title">
-                          {mod05PerfMode ? 'Performance Mode (0px blur)' : 'Frosted Glass Surface'}
+                          {mod05PerfMode
+                            ? isRu
+                              ? 'Performance Mode (без блюра)'
+                              : 'Performance Mode (0px blur)'
+                            : isRu
+                            ? 'Стеклянная поверхность'
+                            : 'Frosted Glass Surface'}
                         </div>
                         <div className="cmd-sub">
                           {mod05PerfMode
-                            ? 'Zero-backdrop-filter solid pass'
+                            ? isRu
+                              ? 'Облегчённый рендер без backdrop-filter'
+                              : 'Zero-backdrop-filter solid pass'
+                            : isRu
+                            ? 'Размытие 20px · Зеркальная грань'
                             : '20px blur · Specular rim'}
                         </div>
                       </div>
@@ -1701,7 +1907,7 @@ function HomePage() {
                           className={`bento-toggle-btn${!mod05PerfMode ? ' active' : ''}`}
                           onClick={() => setMod05PerfMode(false)}
                         >
-                          GLASS
+                          {isRu ? 'СТЕКЛО' : 'GLASS'}
                         </button>
                         <button
                           type="button"
@@ -1720,15 +1926,28 @@ function HomePage() {
 
           <section className="section-pipeline" id="pipeline">
             <div className="container">
-              <div className="eyebrow">SECTION 02 // LIVE ZERO-KNOWLEDGE PIPELINE</div>
+              <div className="eyebrow">
+                {isRu
+                  ? 'SECTION 02 // ЖИВОЙ ZERO-KNOWLEDGE ПАЙПЛАЙН'
+                  : 'SECTION 02 // LIVE ZERO-KNOWLEDGE PIPELINE'}
+              </div>
               <h2 className="section-title">
-                Your key never leaves
-                <br />
-                your browser. Test it live.
+                {isRu ? (
+                  <>
+                    Ваш ключ никогда не покидает
+                    <br />
+                    браузер. Проверьте сами.
+                  </>
+                ) : (
+                  <>
+                    Your key never leaves
+                    <br />
+                    your browser. Test it live.
+                  </>
+                )}
               </h2>
 
               <div className="pipeline-wrap" ref={pipelineWrapRef}>
-
                 <div className="pipeline-cards">
                   <motion.div
                     className="glass-panel pipe-card"
@@ -1742,7 +1961,9 @@ function HomePage() {
                     <span className="pipe-corner tr" aria-hidden="true" />
                     <span className="pipe-corner bl" aria-hidden="true" />
                     <span className="pipe-corner br" aria-hidden="true" />
-                    <div className="pipe-card-label">01. CLIENT BROWSER</div>
+                    <div className="pipe-card-label">
+                      {isRu ? '01. БРАУЗЕР КЛИЕНТА' : '01. CLIENT BROWSER'}
+                    </div>
                     <div className="pipe-card-icon" aria-hidden="true">
                       <svg
                         width="68"
@@ -1775,7 +1996,9 @@ function HomePage() {
                     <span className="pipe-corner tr" aria-hidden="true" />
                     <span className="pipe-corner bl" aria-hidden="true" />
                     <span className="pipe-corner br" aria-hidden="true" />
-                    <div className="pipe-card-label">02. ENCRYPTED TRANSIT</div>
+                    <div className="pipe-card-label">
+                      {isRu ? '02. ШИФРОВАННАЯ ПЕРЕДАЧА' : '02. ENCRYPTED TRANSIT'}
+                    </div>
                     <div className="pipe-card-icon" aria-hidden="true">
                       <svg
                         width="68"
@@ -1806,7 +2029,9 @@ function HomePage() {
                     <span className="pipe-corner tr" aria-hidden="true" />
                     <span className="pipe-corner bl" aria-hidden="true" />
                     <span className="pipe-corner br" aria-hidden="true" />
-                    <div className="pipe-card-label">03. BLIND SERVER</div>
+                    <div className="pipe-card-label">
+                      {isRu ? '03. СЛЕПОЙ СЕРВЕР' : '03. BLIND SERVER'}
+                    </div>
                     <div className="pipe-card-icon" aria-hidden="true">
                       <svg
                         width="68"
@@ -1823,7 +2048,9 @@ function HomePage() {
                         <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
                       </svg>
                     </div>
-                    <div className="pipe-card-sub">ZERO PLAINTEXT</div>
+                    <div className="pipe-card-sub">
+                      {isRu ? 'НОЛЬ ОТКРЫТОГО ТЕКСТА' : 'ZERO PLAINTEXT'}
+                    </div>
                   </motion.div>
                 </div>
 
@@ -1866,18 +2093,26 @@ function HomePage() {
                 <div className="inspection-grid">
                   <div className="inspect-pane">
                     <div className="inspect-header">
-                      <span>PLAINTEXT (LOCAL ONLY — TYPE TO ENCRYPT)</span>
-                      <span className="inspect-header-tag">BROWSER RAM</span>
+                      <span>
+                        {isRu
+                          ? 'ОТКРЫТЫЙ ТЕКСТ (ТОЛЬКО ЛОКАЛЬНО — ВВЕДИТЕ ТЕКСТ)'
+                          : 'PLAINTEXT (LOCAL ONLY — TYPE TO ENCRYPT)'}
+                      </span>
+                      <span className="inspect-header-tag">
+                        {isRu ? 'ПАМЯТЬ БРАУЗЕРА' : 'BROWSER RAM'}
+                      </span>
                     </div>
                     <div className="inspect-presets">
                       {PIPELINE_PRESETS.map((preset) => (
                         <button
-                          key={preset.label}
+                          key={preset.labelEn}
                           type="button"
                           className="inspect-preset-btn"
-                          onClick={() => handleLivePlaintextChange(preset.text)}
+                          onClick={() =>
+                            handleLivePlaintextChange(isRu ? preset.textRu : preset.textEn)
+                          }
                         >
-                          {preset.label}
+                          {isRu ? preset.labelRu : preset.labelEn}
                         </button>
                       ))}
                     </div>
@@ -1885,7 +2120,11 @@ function HomePage() {
                       className="inspect-textarea"
                       value={livePlaintext}
                       onChange={(e) => handleLivePlaintextChange(e.target.value)}
-                      placeholder="Type anything here — encrypted live with window.crypto.subtle..."
+                      placeholder={
+                        isRu
+                          ? 'Введите любой текст — он шифруется на лету через window.crypto.subtle...'
+                          : 'Type anything here — encrypted live with window.crypto.subtle...'
+                      }
                       aria-label="Live plaintext input for real Web Crypto AES-256-GCM encryption"
                       spellCheck={false}
                     />
@@ -1893,9 +2132,15 @@ function HomePage() {
 
                   <div className="inspect-pane">
                     <div className="inspect-header">
-                      <span>SERVER STORAGE (OPAQUE BLOB)</span>
+                      <span>
+                        {isRu ? 'ХРАНИЛИЩЕ СЕРВЕРА (ШИФР)' : 'SERVER STORAGE (OPAQUE BLOB)'}
+                      </span>
                       <span className="inspect-header-tag">
-                        {isEncrypting ? 'ENCRYPTING...' : 'REAL AES-256-GCM'}
+                        {isEncrypting
+                          ? isRu
+                            ? 'ШИФРУЕМ...'
+                            : 'ENCRYPTING...'
+                          : 'REAL AES-256-GCM'}
                       </span>
                     </div>
                     <div className="inspect-meta-strip">
@@ -1903,7 +2148,7 @@ function HomePage() {
                         IV (96-BIT): <strong>{liveIvHex}</strong>
                       </span>
                       <span>
-                        PAYLOAD: <strong>{liveByteLen} BYTES</strong>
+                        {isRu ? 'РАЗМЕР' : 'PAYLOAD'}: <strong>{liveByteLen} BYTES</strong>
                       </span>
                     </div>
                     <div className="inspect-ciphertext" aria-label="Encrypted Base64 ciphertext blob">
@@ -1922,11 +2167,25 @@ function HomePage() {
 
           <section className="section-specs" id="specs">
             <div className="container">
-              <div className="eyebrow">SECTION 03 // TECHNICAL SPECIFICATIONS</div>
+              <div className="eyebrow">
+                {isRu
+                  ? 'SECTION 03 // ТЕХНИЧЕСКИЕ СПЕЦИФИКАЦИИ'
+                  : 'SECTION 03 // TECHNICAL SPECIFICATIONS'}
+              </div>
               <h2 className="section-title">
-                Cryptographic architecture.
-                <br />
-                Audited primitives only.
+                {isRu ? (
+                  <>
+                    Криптографическая архитектура.
+                    <br />
+                    Только стандартные примитивы.
+                  </>
+                ) : (
+                  <>
+                    Cryptographic architecture.
+                    <br />
+                    Audited primitives only.
+                  </>
+                )}
               </h2>
 
               <motion.div
@@ -1938,7 +2197,8 @@ function HomePage() {
               >
                 <div className="glass-panel spec-cell" onPointerMove={handleGlassPointerMove}>
                   <div className="spec-label-strip">
-                    <span className="spec-idx">[01]</span>CIPHER
+                    <span className="spec-idx">[01]</span>
+                    {isRu ? 'ШИФР' : 'CIPHER'}
                   </div>
                   <div className="spec-value-row">
                     <span className="spec-value">AES-256-GCM</span>
@@ -1957,14 +2217,16 @@ function HomePage() {
                     </svg>
                   </div>
                   <p className="spec-note">
-                    Per-project 256-bit symmetric keys with random 96-bit IVs and 128-bit GCM auth
-                    tags.
+                    {isRu
+                      ? 'Отдельные 256-битные ключи для каждого проекта со случайным 96-битным IV и GCM-тегом.'
+                      : 'Per-project 256-bit symmetric keys with random 96-bit IVs and 128-bit GCM auth tags.'}
                   </p>
                 </div>
 
                 <div className="glass-panel spec-cell" onPointerMove={handleGlassPointerMove}>
                   <div className="spec-label-strip">
-                    <span className="spec-idx">[02]</span>KEY EXCHANGE
+                    <span className="spec-idx">[02]</span>
+                    {isRu ? 'ОБМЕН КЛЮЧАМИ' : 'KEY EXCHANGE'}
                   </div>
                   <div className="spec-value-row">
                     <span className="spec-value">RSA-OAEP 2048</span>
@@ -1983,8 +2245,9 @@ function HomePage() {
                     </svg>
                   </div>
                   <p className="spec-note">
-                    SHA-256 asymmetric key wrapping for collaborators; PKCS#8 private keys encrypted
-                    with your Master Key.
+                    {isRu
+                      ? 'Асимметричная обёртка ключей SHA-256 для участников; приватные ключи PKCS#8 шифруются мастер-ключом.'
+                      : 'SHA-256 asymmetric key wrapping for collaborators; PKCS#8 private keys encrypted with your Master Key.'}
                   </p>
                 </div>
 
@@ -2009,31 +2272,38 @@ function HomePage() {
                     </svg>
                   </div>
                   <p className="spec-note">
-                    100,000 iterations with per-user unique salt. Derives your 256-bit Master Key
-                    locally.
+                    {isRu
+                      ? '100 000 итераций с уникальной солью пользователя. Выводит 256-битный мастер-ключ локально.'
+                      : '100,000 iterations with per-user unique salt. Derives your 256-bit Master Key locally.'}
                   </p>
                 </div>
 
                 <div className="glass-panel spec-cell" onPointerMove={handleGlassPointerMove}>
                   <div className="spec-label-strip">
-                    <span className="spec-idx">[04]</span>STORAGE
+                    <span className="spec-idx">[04]</span>
+                    {isRu ? 'ХРАНЕНИЕ' : 'STORAGE'}
                   </div>
                   <div className="spec-value-row">
                     <span className="spec-value">IndexedDB (CryptoDB)</span>
                   </div>
                   <p className="spec-note">
-                    Master key stays in browser IndexedDB. Tags are hashed via SHA-256 before server
-                    indexing.
+                    {isRu
+                      ? 'Мастер-ключ хранится только в IndexedDB браузера. Теги хэшируются через SHA-256 перед индексацией.'
+                      : 'Master key stays in browser IndexedDB. Tags are hashed via SHA-256 before server indexing.'}
                   </p>
                 </div>
 
                 <div className="glass-panel spec-banner" onPointerMove={handleGlassPointerMove}>
                   <div className="spec-banner-left">
-                    <CiphraLogoMark width={28} height={26} />
+                    <CiphraLogoMark width={26} height={24} />
                     <div>
-                      <div className="spec-banner-title">Built on W3C Web Crypto API</div>
+                      <div className="spec-banner-title">
+                        {isRu ? 'Построено на W3C Web Crypto API' : 'Built on W3C Web Crypto API'}
+                      </div>
                       <div className="spec-banner-sub">
-                        No native dependencies. No supply chain risks. Standards-based cryptography.
+                        {isRu
+                          ? 'Без сторонних крипто-библиотек и рисков цепочки поставок.'
+                          : 'No native dependencies. No supply chain risks. Standards-based cryptography.'}
                       </div>
                     </div>
                   </div>
@@ -2043,7 +2313,7 @@ function HomePage() {
                     rel="noopener noreferrer"
                     className="spec-banner-btn"
                   >
-                    READ THE SOURCE →
+                    {isRu ? 'ОТКРЫТЬ КОД →' : 'READ THE SOURCE →'}
                   </a>
                 </div>
               </motion.div>
@@ -2066,17 +2336,29 @@ function HomePage() {
                 <span className="cta-reg br" aria-hidden="true" />
 
                 <h2 className="cta-title">
-                  Own your knowledge,
-                  <br />
-                  mathematically.
+                  {isRu ? (
+                    <>
+                      Владейте своими знаниями
+                      <br />
+                      математически.
+                    </>
+                  ) : (
+                    <>
+                      Own your knowledge,
+                      <br />
+                      mathematically.
+                    </>
+                  )}
                 </h2>
                 <p className="cta-sub">
-                  Your master key is derived locally and never leaves your browser. Only opaque
-                  ciphertext reaches our servers.
+                  {isRu
+                    ? 'Мастер-ключ вычисляется локально и никогда не покидает браузер. На сервер уходит только шифротекст.'
+                    : 'Your master key is derived locally and never leaves your browser. Only opaque ciphertext reaches our servers.'}
                 </p>
                 <div className="cta-buttons">
                   <Link to={workspaceRoute} className="btn-primary">
-                    Create Free Workspace <span className="arrow">→</span>
+                    {isRu ? 'Создать пространство' : 'Create Free Workspace'}{' '}
+                    <span className="arrow">→</span>
                   </Link>
                   <a
                     href={GITHUB_URL}
@@ -2084,7 +2366,7 @@ function HomePage() {
                     rel="noopener noreferrer"
                     className="btn-secondary"
                   >
-                    Star on GitHub
+                    {isRu ? 'Звезда на GitHub' : 'Star on GitHub'}
                   </a>
                 </div>
               </motion.div>
@@ -2113,14 +2395,18 @@ function HomePage() {
                   </a>
                 </li>
                 <li>
-                  <a href="#pipeline">SECURITY</a>
+                  <a href="#pipeline">{isRu ? 'БЕЗОПАСНОСТЬ' : 'SECURITY'}</a>
                 </li>
               </ul>
             </div>
 
             <div className="footer-bottom">
-              <span>© 2026 CIPHRA · ZERO-KNOWLEDGE ENCRYPTED WORKSPACE</span>
-              <span>ENCRYPTED BY DEFAULT</span>
+              <span>
+                {isRu
+                  ? '© 2026 CIPHRA · ЗАШИФРОВАННАЯ БАЗА ЗНАНИЙ'
+                  : '© 2026 CIPHRA · ZERO-KNOWLEDGE ENCRYPTED WORKSPACE'}
+              </span>
+              <span>{isRu ? 'ШИФРОВАНИЕ ПО УМОЛЧАНИЮ' : 'ENCRYPTED BY DEFAULT'}</span>
             </div>
           </div>
         </footer>

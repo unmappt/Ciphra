@@ -12,6 +12,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation  } from 'react-rout
 import { RequireAuth } from './components/auth/RequireAuth';
 import { RequireUnAuth } from './components/auth/RequireUnAuth';
 import { ApplicationProvider } from './components/context/ApplicationContext'
+import { LanguageProvider } from './components/context/LanguageContext'
 import { AppThemeWrapper } from './components/context/AppThemeWrapper'
 import { NotificationProvider } from './components/context/NotificationContext'
 
@@ -53,13 +54,15 @@ function App() {
   return (
     <>
       <NotificationProvider>
-        <ApplicationProvider>
-            <AppThemeWrapper>
-                <Router>
-                    <AnimatedRoutes />
-                </Router>
-            </AppThemeWrapper>
-        </ApplicationProvider>
+        <LanguageProvider>
+          <ApplicationProvider>
+              <AppThemeWrapper>
+                  <Router>
+                      <AnimatedRoutes />
+                  </Router>
+              </AppThemeWrapper>
+          </ApplicationProvider>
+        </LanguageProvider>
       </NotificationProvider>
     </>
   )

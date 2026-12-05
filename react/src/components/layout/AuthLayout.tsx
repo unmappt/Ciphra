@@ -1,6 +1,7 @@
 import { Paper, Typography, Button, Box } from '@mui/material';
 import { useNavigate } from 'react-router';
 import { useApplication } from '../context/ApplicationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { ApplicationTheme } from '../../types/auth';
 import { CiphraLogo } from '../common/CiphraLogo';
 
@@ -14,6 +15,7 @@ interface AuthLayoutProps {
 const AuthLayout = ({ text, buttonLabel, navigateTo }: AuthLayoutProps) => {
     const navigate = useNavigate();
     const { currentTheme } = useApplication();
+    const { language, setLanguage } = useLanguage();
     return (
         <>
             <Box
@@ -74,6 +76,23 @@ const AuthLayout = ({ text, buttonLabel, navigateTo }: AuthLayoutProps) => {
                 }}
             >
                 {buttonLabel}
+            </Button>
+            <Button
+                variant='outlined'
+                onClick={() => setLanguage(language === 'ru' ? 'en' : 'ru')}
+                sx={{
+                    minWidth: '64px',
+                    borderRadius: '12px',
+                    textTransform: 'none',
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: '0.75rem',
+                    borderColor: currentTheme === ApplicationTheme.Dark
+                        ? 'rgba(255, 255, 255, 0.2)'
+                        : 'rgba(0, 0, 0, 0.2)',
+                    color: currentTheme === ApplicationTheme.Dark ? '#ffffff' : '#111111',
+                }}
+            >
+                {language === 'ru' ? 'RU / EN' : 'EN / RU'}
             </Button>
         </Paper>
         </>

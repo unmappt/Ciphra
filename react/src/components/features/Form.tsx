@@ -12,10 +12,12 @@ import { AuthService } from '../../services/authService.ts';
 
 import { useNavigate } from 'react-router';
 import { useApplication } from '../context/ApplicationContext.tsx';
+import { useLanguage } from '../context/LanguageContext.tsx';
 import { ApplicationTheme, PerformanceMode } from '../../types/auth.ts';
 
 function Form() {
     const navigate = useNavigate();
+    const { t } = useLanguage();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -39,7 +41,7 @@ function Form() {
             
         } catch (err: any) {
             console.error(err);
-            setError("Неверный логин или пароль");
+            setError(t.auth.invalidCredentials);
         }
     };
 
@@ -62,7 +64,7 @@ function Form() {
       }}>
 
       <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-        Вход в аккаунт
+        {t.auth.loginTitle}
       </Typography>
 
       <Box
@@ -77,7 +79,7 @@ function Form() {
         autoComplete="off"
       >
         <TextField 
-            label="Почта" 
+            label={t.auth.email}
             color='secondary'
             fullWidth
             value={email}
@@ -85,7 +87,7 @@ function Form() {
         />
         
         <TextField 
-            label="Пароль" 
+            label={t.auth.password}
             type="password" 
             color='secondary'
             fullWidth
@@ -112,7 +114,7 @@ function Form() {
             transition: '0.3s',
         }}
       >
-        Войти
+        {t.auth.signIn}
       </Button>
 
        <Box sx={{
@@ -123,7 +125,7 @@ function Form() {
         justifyContent: "center",
         alignItems: 'center'
       }}>
-        <Typography>Забыли пароль?</Typography>
+        <Typography>{t.auth.forgotPassword}</Typography>
         <Button
             fullWidth
             variant='outlined'
@@ -136,7 +138,7 @@ function Form() {
                 transition: '0.3s',
             }}
         >
-            Сбросить пароль
+            {t.auth.resetPassword}
         </Button>
       </Box>
 

@@ -15,6 +15,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 import {whiteSolidButton, whiteOutlinedButton} from '../css/sx.tsx'
 import { useApplication } from '../context/ApplicationContext.tsx';
+import { useLanguage } from '../context/LanguageContext.tsx';
 import { SidebarWrapper } from '../layout/SidebarWrapper.tsx';
 import { type FileItem } from '../../types/auth.ts';
 
@@ -70,6 +71,7 @@ interface LeftSidebarFilesProps {
 function LeftSidebarFiles({ projectId, onBack, onFileSelect, projectIdSelected, isProjectSettinsOpen, setIsProjectSettinsOpen, closeFile, onRenameSuccess }: LeftSidebarFilesProps) {
   const { FileUpload } = useFileUpload(); 
   const {projectData, projectFiles } = useApplication();
+  const { t } = useLanguage();
   const [openDialog, setOpenDialog] = useState(false);
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -149,7 +151,7 @@ function LeftSidebarFiles({ projectId, onBack, onFileSelect, projectIdSelected, 
       <SidebarWrapper
       projectIdSelected={projectIdSelected}
       isProjectSettinsOpen={isProjectSettinsOpen} setIsProjectSettinsOpen={setIsProjectSettinsOpen} closeFile={closeFile}
-        title={projectId === projectData.id ? projectData.name : "Загрузка..."}
+        title={projectId === projectData.id ? projectData.name : t.common.loading}
         variant='solid'
         highAction={
                 <Button 
@@ -168,11 +170,11 @@ function LeftSidebarFiles({ projectId, onBack, onFileSelect, projectIdSelected, 
                   mr: 2,
                   p: 1,
               }}
-              > Назад
+              > {t.common.back}
         </Button>
         }
       topAction={
-          <TextField onChange={changeSearchField} value={searchField} id="outlined-basic" label="Поиск..." variant="outlined" />
+          <TextField onChange={changeSearchField} value={searchField} id="outlined-basic" label={t.common.search} variant="outlined" />
       }
       children={
           <List sx={{ px: 2, mt: 1 }}>
@@ -197,7 +199,7 @@ function LeftSidebarFiles({ projectId, onBack, onFileSelect, projectIdSelected, 
           ))}
           {filteredFiles.length === 0 && searchField && (
             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', textAlign: 'center', display: 'block', mt: 2 }}>
-              Ничего не найдено
+              {t.common.nothingFound}
             </Typography>
           )}
           </div>) : (
@@ -220,7 +222,7 @@ function LeftSidebarFiles({ projectId, onBack, onFileSelect, projectIdSelected, 
           ))}
           {filteredFiles.length === 0 && searchField && (
             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', textAlign: 'center', display: 'block', mt: 2 }}>
-              Ничего не найдено
+              {t.common.nothingFound}
             </Typography>
           )}
           </div>
@@ -237,7 +239,7 @@ function LeftSidebarFiles({ projectId, onBack, onFileSelect, projectIdSelected, 
             onClick={handleOpenCreateMenu}
             sx={{...whiteSolidButton, p:1.5}}
           >
-            Создать элемент
+            {t.sidebar.createElement}
           </Button>
           <MotionMenu
     anchorEl={createAnchorEl}
@@ -249,11 +251,11 @@ function LeftSidebarFiles({ projectId, onBack, onFileSelect, projectIdSelected, 
   >
               <MenuItem onClick={() => { handleOpenGlobalCreate(false); handleCloseCreateMenu(); }} sx={{ gap: 1.5, py: 1, mx: 0.5, borderRadius: '10px', }}>
                   <DescriptionIcon fontSize="small" sx={{ opacity: 0.7 }} />
-                  <Typography variant="body2">Файл</Typography>
+                  <Typography variant="body2">{t.sidebar.file}</Typography>
               </MenuItem>
               <MenuItem onClick={() => { handleOpenGlobalCreate(true); handleCloseCreateMenu(); }} sx={{ gap: 1.5, py: 1, mt:0.5, mx: 0.5, borderRadius: '10px', }}>
                   <FolderIcon fontSize="small" sx={{ opacity: 0.7 }} />
-                  <Typography variant="body2">Папка</Typography>
+                  <Typography variant="body2">{t.sidebar.folder}</Typography>
               </MenuItem>
           </MotionMenu>
           </div>
@@ -267,7 +269,7 @@ function LeftSidebarFiles({ projectId, onBack, onFileSelect, projectIdSelected, 
               sx={{...whiteOutlinedButton, p:1.5}}
               variant="outlined"
             >
-              Загрузить файл
+              {t.sidebar.uploadFile}
             </Button>
               <input
                 type="file"

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import GroupAddIcon from '@mui/icons-material/GroupAdd';
 import { ApplicationTheme } from "../types/auth";
 import { useApplication } from "./context/ApplicationContext";
+import { useLanguage } from "./context/LanguageContext";
 
 interface ShareButtonProps {
   setOpenShareDialog: React.Dispatch<React.SetStateAction<boolean>>
@@ -11,6 +12,7 @@ interface ShareButtonProps {
 function ShareButton({ setOpenShareDialog }: ShareButtonProps) {
     const { currentTheme } = useApplication();
     const { currentProjectId, projectData } = useApplication();
+    const { t } = useLanguage();
     
     return (
         <AnimatePresence>
@@ -52,7 +54,7 @@ function ShareButton({ setOpenShareDialog }: ShareButtonProps) {
             }
           }}
         >
-          Поделиться
+          {t.dialogs.share.shareButton}
         </Button>
       </Paper>
        </motion.div>

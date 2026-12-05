@@ -11,6 +11,7 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { whiteSolidButton, whiteOutlinedButton } from '../../css/sx';
 
 import { useApplication } from '../../context/ApplicationContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { DCrypto } from '../../../services/cryptoService';
 import { UserService } from '../../../services/userService';
 import { ProjectService } from '../../../services/projectService';
@@ -26,6 +27,7 @@ interface ShareProjectDialogProps {
 
 export default function ShareProjectDialog({ open, onClose, projectData }: ShareProjectDialogProps) {
      const { currentProjectKey } = useApplication();
+     const { t } = useLanguage();
      const [inviteEmail, setInviteEmail] = useState("");
      const [inviteRole, setInviteRole] = useState("viewer");
      const [members, setMembers] = useState<any[]>([]);
@@ -65,17 +67,17 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
             setInviteEmail("");
             fetchMembers();
         } catch (e: any) {
-            alert(e.response?.data || "Ошибка");
+            alert(e.response?.data || t.common.error);
         }
     };
 
     const handleRemoveMember = async (userId: string) => {
-        if (!window.confirm("Удалить пользователя из проекта?")) return;
+        if (!window.confirm(t.dialogs.share.confirmRemoveMember)) return;
         try {
             await ProjectService.removeMember(projectData.id, userId);
             setMembers(prev => prev.filter(m => m.userId !== userId));
         } catch (e) {
-            alert("Не удалось удалить");
+            alert(t.dialogs.share.removeError);
         }
     };
 
@@ -84,7 +86,7 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
             await ProjectService.updateMemberRole(projectData.id, userId, newRole);
             setMembers(prev => prev.map(m => m.userId === userId ? { ...m, role: newRole } : m));
         } catch (e) {
-            alert("Не удалось обновить роль");
+            alert(t.dialogs.share.roleUpdateError);
         }
     };
 
@@ -104,12 +106,12 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
     const isPublic = projectData?.isPublic;
     const shareUrl = isPublic 
         ? `${window.location.origin}/share/${projectData.id}#${exportedKey}`
-        : "Доступ ограничен";
+        : t.dialogs.share.accessRestricted;
 
     const handleCopyLink = () => {  
     if (!isPublic) return;
         navigator.clipboard.writeText(shareUrl);
-        alert("Публичная ссылка скопирована");
+        alert(t.dialogs.share.linkCopied);
     };
 
     return (
@@ -120,7 +122,7 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
             fullWidth
         >   
             <DialogTitle sx={{ fontWeight: 800, textAlign: 'center', pt: 3 }}>
-                Управление доступом {projectData?.name ? `к "${projectData.name}"` : ''}
+                {t.dialogs.share.titlePrefix} {projectData?.name ? `${t.dialogs.share.titleFor} "${projectData.name}"` : ''}
             </DialogTitle>
             
             <DialogContent sx={{ px: 4, pb: 4 }}>
@@ -129,7 +131,7 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
                 <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ mb: 4, mt: 1 }}>
                     <Typography variant="caption" sx={{ mb: 1, display: 'block', fontWeight: 600 }}>
-                        ДОСТУП ПО ССЫЛКЕ
+                        {t.dialogs.share.linkAccess}
                     </Typography>
                     <Stack direction="row" spacing={1}>
         <TextField 
@@ -145,7 +147,7 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
                 }
             }}
         />
-        <Tooltip title={isPublic ? "Копировать ссылку" : "Сначала сделайте проект публичным в настройках"}>
+        <Tooltip title={isPublic ? t.dialogs.share.copyLink : t.dialogs.share.makePublicFirst}>
             <span> 
                 <Button 
                     variant="outlined" 
@@ -166,7 +168,7 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
     </Stack>
     {!isPublic && (
         <Typography variant="caption" sx={{ color: '#818cf8', mt: 1, display: 'block' }}>
-            * Чтобы активировать ссылку, включите «Публичный проект» в настройках.
+            {t.dialogs.share.publicHint}
         </Typography>
     )}
                 </Box>
@@ -175,27 +177,27 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
 
                 <Box sx={{ mb: 4 }}>
                     <Typography variant="caption" sx={{ mb: 1, display: 'block', fontWeight: 600 }}>
-                        ПРИГЛАСИТЬ ПОЛЬЗОВАТЕЛЕЙ
+                        {t.dialogs.share.inviteUsers}
                     </Typography>
                     <Stack direction="row" spacing={1}>
                         <TextField 
                             fullWidth 
                             size="small"
-                            placeholder="Email адрес..."
+                            placeholder={t.dialogs.share.emailPlaceholder}
                             value={inviteEmail}
                             onChange={(e) => setInviteEmail(e.target.value)}
                             color='secondary'
                         />
                         <MotionTextField
                             size="small"
-                            label="Роль"
+                            label={t.dialogs.share.role}
                             value={inviteRole}
                             onChange={(val) => setInviteRole(val)} 
                             color='secondary'
                             
                         >
-                            <MenuItem value="viewer" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>Чтение</MenuItem>
-                            <MenuItem value="editor" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>Редактор</MenuItem>
+                            <MenuItem value="viewer" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.viewer}</MenuItem>
+                            <MenuItem value="editor" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.editor}</MenuItem>
                         
                         </MotionTextField>
                         <Button 
@@ -212,7 +214,7 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
 
                 <Box>
                     <Typography variant="caption" sx={{ mb: 1, display: 'block', fontWeight: 600 }}>
-                        УЧАСТНИКИ ПРОЕКТА ({members.length})
+                        {t.dialogs.share.members} ({members.length})
                     </Typography>
                     <List disablePadding>
                          {members.map((member, index) => (
@@ -233,17 +235,17 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
                                         noWrap
                                         sx={{ fontWeight: member.isMe ? 700 : 500 }}
                                         >
-                                        {member.email} {member.isMe && <Chip label="Вы" size="small" sx={{ height: '16px', fontSize: '0.6rem', ml: 1, bgcolor: 'rgba(129, 140, 248, 0.2)', color: '#818cf8' }} />}
+                                        {member.email} {member.isMe && <Chip label={t.common.you} size="small" sx={{ height: '16px', fontSize: '0.6rem', ml: 1, bgcolor: 'rgba(129, 140, 248, 0.2)', color: '#818cf8' }} />}
                                     </Typography>
                                 </Box>
                                 
                                 {member.role === 'Owner' ? (
-                                    <Typography variant="caption" sx={{ pr: 2 }}>Владелец</Typography>
+                                    <Typography variant="caption" sx={{ pr: 2 }}>{t.common.owner}</Typography>
                                 ) : (
                                     <Stack direction="row" alignItems="center">
                                          <MotionTextField
                                             size="small"
-                                            label="Роль"
+                                            label={t.dialogs.share.role}
                                             value={member.role.toLowerCase()}
                                             disabled={!amIOwner}
                                             onChange={(val) => handleUpdateRole(member.userId, val)}
@@ -252,8 +254,8 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
                                             
                                         >
                                         
-                                            <MenuItem value="viewer" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>Чтение</MenuItem>
-                                            <MenuItem value="editor" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>Редактор</MenuItem>
+                                            <MenuItem value="viewer" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.viewer}</MenuItem>
+                                            <MenuItem value="editor" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.editor}</MenuItem>
                                          </MotionTextField>
                                         {amIOwner && (
                                             <IconButton size="small" className="delete-btn" onClick={() => handleRemoveMember(member.userId)} sx={{ opacity: 0, transition: '0.2s', color: '#f87171' }}>

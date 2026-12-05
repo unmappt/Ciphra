@@ -4,6 +4,7 @@ import { Button, DialogActions, DialogContent, DialogContentText, DialogTitle, M
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import FolderIcon from '@mui/icons-material/Folder';
 import { useApplication } from '../../context/ApplicationContext.tsx';
+import { useLanguage } from '../../context/LanguageContext.tsx';
 import type { FileItem } from '../../../types/auth.ts';
 import { DCrypto } from '../../../services/cryptoService.ts';
 import DescriptionIcon from '@mui/icons-material/Description';
@@ -25,6 +26,7 @@ interface CreateElementDialogProps {
 function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, createParentId, onFileSelect, setExpanded, setCreateParentId }: CreateElementDialogProps) {
      const handleCloseDialog = () => {setOpenDialog(false);};
      const { currentProjectId, masterKey, currentProjectKey, orbColors, projectFiles, setProjectFiles } = useApplication();
+     const { t } = useLanguage();
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
             event.preventDefault();
@@ -83,11 +85,11 @@ function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, crea
    
           <DialogTitle sx={{ fontWeight: 600, fontSize: '1.2rem', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 1.5, textAlign: 'center' }}>
     {isCreatingFolder ? <FolderIcon sx={{mb: 0.1, color: orbColors[1].replace(/[\d.]+\)$/g, '1)')}}/> : <DescriptionIcon sx={{mb: 0.1}}/>}
-    {isCreatingFolder ? "Новая Папка" : "Новый Файл"}
+    {isCreatingFolder ? t.dialogs.createElement.newFolder : t.dialogs.createElement.newFile}
   </DialogTitle>
         <DialogContent>
              <DialogContentText sx={{ mb: 2 }}>
-    Введите название для {isCreatingFolder ? "папки" : "файла"}. Вы сможете изменить настройки позже.
+    {isCreatingFolder ? t.dialogs.createElement.descFolder : t.dialogs.createElement.descFile}
     </DialogContentText>
           <form onSubmit={handleSubmit} id="subscription-form">
             <Stack spacing={3}>
@@ -96,14 +98,14 @@ function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, crea
         margin="dense"
         id="name"
         name="fileName"
-        label="Название файла"
+        label={isCreatingFolder ? t.dialogs.createElement.folderNameLabel : t.dialogs.createElement.fileNameLabel}
         type="text"
         fullWidth
        color='secondary'  />
        
        <MotionTextField
           fullWidth
-          label="Разместить в..."
+          label={t.dialogs.createElement.placeInLabel}
           value={createParentId || ""}
           onChange={(val) => setCreateParentId(val || null)}
           color='secondary'
@@ -113,9 +115,9 @@ function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, crea
           }
           }}
        >
-          <MenuItem {...({ value: "", label: "Корень проекта" } as any)}  sx={{ gap: 1.5, py: 1, mb: 0.5, mx: 0.5, borderRadius: '10px',  }}>
+          <MenuItem {...({ value: "", label: t.dialogs.createElement.projectRoot } as any)}  sx={{ gap: 1.5, py: 1, mb: 0.5, mx: 0.5, borderRadius: '10px',  }}>
             <InsertDriveFileIcon fontSize="small" sx={{ opacity: 0.5 }} />
-            <Typography variant="body2">Корень проекта (общее пространство)</Typography>
+            <Typography variant="body2">{t.dialogs.createElement.projectRootFull}</Typography>
           </MenuItem>
           
           {availableFolders.map((folder) => (
@@ -137,7 +139,7 @@ function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, crea
          m: 1,
         px: 3
       }}
-    >Отмена
+    >{t.common.cancel}
     </Button>
           <Button 
       type="submit" 
@@ -149,7 +151,7 @@ function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, crea
     px: 3
 }}
     >
-      Создать
+      {t.common.create}
     </Button>
         </DialogActions>
       </MotionDialog>
