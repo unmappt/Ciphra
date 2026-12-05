@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: ciphra-db
+    restart: unless-stopped
+    command: --innodb-buffer-pool-size=128M --max-connections=50
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME:-ciphra}
+      MARIADB_USER: ${DB_USER:-ciphra}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ciphra_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--su-mysql", "--connect", "--innodb_initialized"]
+      start_period: 15s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: ciphra-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5270:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=${DB_NAME:-ciphra};User=${DB_USER:-ciphra};Password=${DB_PASSWORD};"
+      Jwt__Site: ${JWT_SITE}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY}
+      Jwt__ExpiryInDays: ${JWT_EXPIRY_DAYS:-30}
+      Cors__AllowedOrigins__0: ${FRONTEND_URL}
+
+volumes:
+  ciphra_db_data:
