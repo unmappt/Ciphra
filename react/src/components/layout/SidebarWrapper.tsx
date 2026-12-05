@@ -4,7 +4,9 @@ import { UserSection } from './UserSection';
 import CloseIcon from '@mui/icons-material/Close';
 import GraphView from '../special components/GraphView';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ApplicationTheme, PerformanceMode, type FileItem } from '../../types/auth';
+import { CiphraLogo } from '../common/CiphraLogo';
 
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
@@ -35,6 +37,7 @@ interface SidebarWrapperProps {
 }
 
 export const SidebarWrapper = ({ classnames, title, highAction, children, topAction, bottomAction, secondBottomAction, customsx, variant, files, projects = [], projectIdSelected, onFileSelect, onOpenGraph, setIsProjectSettinsOpen, isProjectSettinsOpen, closeFile}: SidebarWrapperProps) => {
+    const navigate = useNavigate();
     const [showGraph, setShowGraph] = useState(false);
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -119,6 +122,23 @@ export const SidebarWrapper = ({ classnames, title, highAction, children, topAct
             transition: 'all 0.3s ease-in-out',
         }, ...(Array.isArray(customsx) ? customsx : [customsx]),]}
         >
+            <Box
+                sx={{
+                    pt: 1.5,
+                    pb: 1,
+                    px: 2,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
+                <CiphraLogo
+                    size="sm"
+                    color={currentTheme === ApplicationTheme.Dark ? '#ffffff' : '#111111'}
+                    onClick={() => navigate('/')}
+                />
+            </Box>
+            <Divider sx={{ opacity: 0.5 }} />
             <Box 
                 onClick={handleOpenMenu}
                 sx={{ 

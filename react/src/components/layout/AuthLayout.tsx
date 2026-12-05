@@ -1,7 +1,8 @@
-import { Paper, Typography, Button } from '@mui/material';
+import { Paper, Typography, Button, Box } from '@mui/material';
 import { useNavigate } from 'react-router';
 import { useApplication } from '../context/ApplicationContext';
 import { ApplicationTheme } from '../../types/auth';
+import { CiphraLogo } from '../common/CiphraLogo';
 
 interface AuthLayoutProps {
     text: string;
@@ -14,7 +15,31 @@ const AuthLayout = ({ text, buttonLabel, navigateTo }: AuthLayoutProps) => {
     const navigate = useNavigate();
     const { currentTheme } = useApplication();
     return (
-        <Paper
+        <>
+            <Box
+                sx={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    m: 3,
+                    px: 2.25,
+                    py: 1.4,
+                    borderRadius: 4,
+                    border: currentTheme === ApplicationTheme.Dark
+                        ? '1px solid rgba(255, 255, 255, 0.08)'
+                        : '1px solid rgba(0, 0, 0, 0.08)',
+                    bgcolor: currentTheme === ApplicationTheme.Dark ? '#222222b5' : '#f5f5f5',
+                    display: 'flex',
+                    alignItems: 'center',
+                }}
+            >
+                <CiphraLogo
+                    size="md"
+                    color={currentTheme === ApplicationTheme.Dark ? '#ffffff' : '#111111'}
+                    onClick={() => navigate('/')}
+                />
+            </Box>
+            <Paper
             elevation={0}
             sx={{
                 position: 'absolute',
@@ -51,6 +76,7 @@ const AuthLayout = ({ text, buttonLabel, navigateTo }: AuthLayoutProps) => {
                 {buttonLabel}
             </Button>
         </Paper>
+        </>
     );
 };
 

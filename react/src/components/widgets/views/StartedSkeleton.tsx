@@ -2,6 +2,7 @@ import { motion, type Variants } from "framer-motion";
 import { ApplicationTheme, PerformanceMode } from "../../../types/auth";
 import { useApplication } from "../../context/ApplicationContext";
 import { Box, Skeleton, Stack } from "@mui/material";
+import { CiphraLogo } from "../../common/CiphraLogo";
 
 interface StartedSkeletonProps {
     panelVariants: Variants;
@@ -39,6 +40,22 @@ function StartedSkeleton({ panelVariants, primaryGlow }: StartedSkeletonProps) {
             borderRadius: 3, 
         }}>
             <style>{glowAnimation}</style>
+
+            <Box
+                sx={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: 0.35,
+                    pointerEvents: 'none',
+                    zIndex: 1,
+                    color: currentTheme === ApplicationTheme.Dark ? '#ffffff' : '#111111',
+                }}
+            >
+                <CiphraLogo size="lg" />
+            </Box>
 
             <Box sx={{ 
                 width: '100%', 

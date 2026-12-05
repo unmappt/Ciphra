@@ -1,6 +1,10 @@
 <div align="center">
-  
-# Ciphra
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/ciphra-logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/ciphra-logo-light.svg" />
+  <img alt="Ciphra" src="./assets/ciphra-logo-dark.svg" width="260" />
+</picture>
 
 **Zero-knowledge, end-to-end encrypted knowledge management.**
 A privacy-first Markdown workspace with client-side cryptography, interactive 2D knowledge graphs, encrypted version history, and secure project collaboration.
