@@ -16,7 +16,13 @@ A privacy-first Markdown workspace with client-side cryptography, interactive 2D
 [![MySQL](https://img.shields.io/badge/MySQL-18181b?style=for-the-badge&logo=mysql&logoColor=4479A1)](https://www.mysql.com/)
 [![Web Crypto API](https://img.shields.io/badge/Web_Crypto_API-AES--256--GCM_%7C_RSA--OAEP-10b981?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)
 
-[Overview](#overview) · [Encryption Architecture](#-cryptographic-architecture) · [Features](#-key-features) · [Tech Stack](#-tech-stack) · [Getting Started](#-getting-started)
+[Overview](#overview) · [Screenshots](#-screenshots) · [Encryption Architecture](#-cryptographic-architecture) · [Features](#-key-features) · [Tech Stack](#-tech-stack) · [Getting Started](#-getting-started)
+
+<br />
+
+<img src="./assets/screenshots/hero-preview.png" alt="Ciphra Encrypted Markdown Workspace" width="100%" />
+
+<sub><i>Encrypted Markdown workspace with LaTeX math, syntax-highlighted code, version history, outline, tags, and external references.</i></sub>
 
 </div>
 
@@ -25,6 +31,45 @@ A privacy-first Markdown workspace with client-side cryptography, interactive 2D
 ## Overview
 **Ciphra** is a full-stack personal and collaborative knowledge base where **the server never sees plaintext user data**. All notes, folder structures, project names, tags, and revision snapshots are encrypted directly in the browser using the native **Web Crypto API** before being transmitted to the backend.
 Built for people who want the interconnected workflow of modern PKM tools — bi-directional links, tags, force-directed graph visualization, and version history — without compromising on cryptographic privacy.
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/screenshots/knowledge-graph.png" alt="Interactive 2D Knowledge Graph" width="100%" />
+      <br />
+      <b>Interactive 2D Knowledge Graph</b>
+      <br />
+      <sub>Force-directed graph of projects, notes, and <code>#tags</code> with real-time physics controls.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/screenshots/markdown-editor.png" alt="CodeMirror 6 Markdown Editor" width="100%" />
+      <br />
+      <b>CodeMirror 6 Markdown Editor</b>
+      <br />
+      <sub>Distraction-free writing with floating formatting toolbar and live metadata sidebar.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/screenshots/project-settings.png" alt="Project Settings and Access Control" width="100%" />
+      <br />
+      <b>Project Settings & Access Control</b>
+      <br />
+      <sub>Encrypted project metadata, status & priority tracking, and private/public visibility toggle.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="./assets/screenshots/vault-start.png" alt="Zero-Knowledge Vault Start Screen" width="100%" />
+      <br />
+      <b>Zero-Knowledge Vault Start</b>
+      <br />
+      <sub>Clean E2EE onboarding canvas with AES-256-GCM readiness status and syntax shortcuts.</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
