@@ -224,9 +224,7 @@ export default function SharePage() {
                    isProjectSettinsOpen={false}
                    setIsProjectSettinsOpen={() => { } }
                    handleCloseProject={() => { window.location.href = '/'; } }
-                   isLoading={isFileLoading || isPending} onFileSelect={function (): void {
-                       throw new Error('Function not implemented.');
-                   } } readOnly={true}
+                   isLoading={isFileLoading || isPending} onFileSelect={handleFileSelect} readOnly={true}
                 />
                 
                 <TopPanel 

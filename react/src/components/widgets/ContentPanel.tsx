@@ -107,11 +107,12 @@ interface ContentPanelProps {
     isProjectSettinsOpen: boolean;
     setIsProjectSettinsOpen: React.Dispatch<React.SetStateAction<boolean>>;
     handleCloseProject: () => void;
+    onProjectSelect?: (projectId: string) => void;
     onFileSelect: (fileId: string) => void;
     readOnly: boolean;
 }
 const ContentPanel = memo(forwardRef<ContentPanelHandle, ContentPanelProps>((props, ref) => { 
-   const { isPreviewMode, content, onChange, isLoading, activeFileId, saveFile, isProjectSettinsOpen, setIsProjectSettinsOpen, handleCloseProject, onFileSelect } = props;
+   const { isPreviewMode, content, onChange, isLoading, activeFileId, saveFile, isProjectSettinsOpen, setIsProjectSettinsOpen, handleCloseProject, onProjectSelect, onFileSelect, readOnly } = props;
    const [value, setValue] = useState(content || "");
     const valueRef = useRef(value);
    const editorWrapperRef = useRef<HTMLDivElement>(null);
@@ -393,7 +394,7 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
                 font-size: ${fontSize}px !important;
             }
     `}</style>
-  </div> </motion.div>) : (<StartedSkeleton panelVariants={panelVariants} primaryGlow={primaryGlow} />)}
+  </div> </motion.div>) : (<StartedSkeleton panelVariants={panelVariants} primaryGlow={primaryGlow} onProjectSelect={onProjectSelect} onFileSelect={onFileSelect} readOnly={readOnly} />)}
          </AnimatePresence>
         </Paper>
     </div>
@@ -404,7 +405,8 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
         prevProps.isPreviewMode === nextProps.isPreviewMode &&
         prevProps.isLoading === nextProps.isLoading &&
         prevProps.activeFileId === nextProps.activeFileId &&
-        prevProps.isProjectSettinsOpen === nextProps.isProjectSettinsOpen
+        prevProps.isProjectSettinsOpen === nextProps.isProjectSettinsOpen &&
+        prevProps.readOnly === nextProps.readOnly
     );
 });
 
