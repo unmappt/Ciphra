@@ -12,6 +12,8 @@ interface InitKeysResult {
     encryptedExchangePrivateKey: string;
     exchangeKeyIv: string;
     salt: string;
+    masterKey: CryptoKey;
+    exchangePrivateKey: CryptoKey;
 }
 
 interface ApplicationContextType {
@@ -34,7 +36,8 @@ interface ApplicationContextType {
     refreshProjectFiles: (projectId: string, pKey: CryptoKey) => Promise<void>;
 
     setMasterKey: React.Dispatch<React.SetStateAction<CryptoKey | null>>;
-    initKeysForRegister: (password: string) => Promise<{ salt: string; exchangePublicKey: string, encryptedExchangePrivateKey: string,  exchangeKeyIv: string}>;
+    initKeysForRegister: (password: string) => Promise<InitKeysResult>;
+    activateKeys: (mKey: CryptoKey, exKey: CryptoKey) => Promise<void>;
     initKeysForLogin: (password: string, salt: string,  encExchangeKey: string, exchangeIv: string) => Promise<void>;
 
     currentProjectId: string | null;
@@ -250,10 +253,9 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
 
         if (token) {
             refreshUserData();
-        }
-
-        if (masterKey) { 
-            refreshProjects();
+            if (masterKey) {
+                refreshProjects();
+            }
         }
     }, [masterKey]);
 
@@ -261,15 +263,26 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
         const salt = await DCrypto.generateUniqueSalt();
 
         const mKey = await DCrypto.deriveMasterKey(password, salt);
-        setMasterKey(mKey);
-        await DCrypto.saveKeyToStorage(mKey, "master_key");
 
         const exchangeKeyPair = await DCrypto.generateExchangeKeyPair();
-        await DCrypto.saveKeyToStorage(exchangeKeyPair.privateKey, "exchange_private_key");
         const packedExchange = await DCrypto.packPrivateKey(exchangeKeyPair.privateKey, mKey);
         const pubPackedExchange = await DCrypto.exportPublicKey(exchangeKeyPair.publicKey);
         
-        return { exchangePublicKey: pubPackedExchange, encryptedExchangePrivateKey: packedExchange.encryptedKey,  exchangeKeyIv: packedExchange.iv, salt: salt};
+        return {
+            exchangePublicKey: pubPackedExchange,
+            encryptedExchangePrivateKey: packedExchange.encryptedKey,
+            exchangeKeyIv: packedExchange.iv,
+            salt: salt,
+            masterKey: mKey,
+            exchangePrivateKey: exchangeKeyPair.privateKey,
+        };
+    };
+
+    const activateKeys = async (mKey: CryptoKey, exKey: CryptoKey) => {
+        await DCrypto.saveKeyToStorage(mKey, "master_key");
+        await DCrypto.saveKeyToStorage(exKey, "exchange_private_key");
+        setExchangeKey(exKey);
+        setMasterKey(mKey);
     };
 
     const initKeysForLogin = async (password: string, salt: string, encExchangeKey: string, exchangeIv: string) => {
@@ -311,7 +324,7 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
     };
 
     return (
-        <ApplicationContext.Provider value={{ masterKey, exchangeKey, currentProjectKey, userData, setCurrentProjectKey, refreshUserData, setMasterKey, initKeysForRegister, initKeysForLogin, orbColors, setOrbColors, theme, setTheme, currentTheme, setCurrentTheme, mode, setMode, isDarkMode, refreshCurrentProjectId, currentProjectId, projectData, setProjectData, projects, refreshProjects, refreshProjectData, clearCurrentProjectId, projectFiles, setProjectFiles, refreshProjectFiles, logout }}>
+        <ApplicationContext.Provider value={{ masterKey, exchangeKey, currentProjectKey, userData, setCurrentProjectKey, refreshUserData, setMasterKey, initKeysForRegister, activateKeys, initKeysForLogin, orbColors, setOrbColors, theme, setTheme, currentTheme, setCurrentTheme, mode, setMode, isDarkMode, refreshCurrentProjectId, currentProjectId, projectData, setProjectData, projects, refreshProjects, refreshProjectData, clearCurrentProjectId, projectFiles, setProjectFiles, refreshProjectFiles, logout }}>
             {children}
         </ApplicationContext.Provider>
     );

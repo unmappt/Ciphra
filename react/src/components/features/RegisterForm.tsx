@@ -27,7 +27,7 @@ function RegisterForm() {
 
      const { currentTheme } = useApplication();
 
-    const { initKeysForRegister } = useApplication();
+    const { initKeysForRegister, activateKeys } = useApplication();
     
     const handleRegister = async () => {
         setError('');
@@ -58,6 +58,7 @@ function RegisterForm() {
             });
 
             await AuthService.login({ email, password });
+            await activateKeys(keys.masterKey, keys.exchangePrivateKey);
 
             navigate('/editor');  
         } catch (err: any) {
