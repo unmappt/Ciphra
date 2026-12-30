@@ -49,12 +49,32 @@
             };
         },
 
+        async encryptPacked(text: string, key: CryptoKey) {
+            const { content, iv } = await this.encrypt(text, key);
+            return {
+                content: `v1:${iv}:${content}`,
+                iv
+            };
+        },
+
         async decrypt(encryptedBase64: string, ivBase64: string, key: CryptoKey): Promise<string> {
             const decoder = new TextDecoder();
+            let effectiveIv = ivBase64;
+            let effectiveCipher = encryptedBase64;
+
+            if (encryptedBase64.startsWith("v1:")) {
+                const parts = encryptedBase64.split(":");
+                if (parts.length !== 3 || !parts[1] || !parts[2]) {
+                    throw new Error("Invalid packed ciphertext format");
+                }
+                effectiveIv = parts[1];
+                effectiveCipher = parts[2];
+            }
+
             const decrypted = await window.crypto.subtle.decrypt(
-                { name: "AES-GCM", iv: _base64ToBuffer(ivBase64) },
+                { name: "AES-GCM", iv: _base64ToBuffer(effectiveIv) },
                 key,
-                _base64ToBuffer(encryptedBase64)
+                _base64ToBuffer(effectiveCipher)
             );
 
             return decoder.decode(decrypted);
@@ -118,7 +138,7 @@
                 { 
                     name: "PBKDF2", 
                     salt: encoder.encode(salt), 
-                    iterations: 100000, 
+                    iterations: 600000, 
                     hash: "SHA-256" 
                 },
                 baseKey,
@@ -175,23 +195,14 @@
             const keyIv = data.keyIv || data.KeyIv;
             const encKey = data.encryptedProjectKey || data.EncryptedProjectKey;
 
-            if (masterKey && keyIv !== "PUBLIC" && keyIv !== "RSA") 
-            {
-                rawKeyBase64 = await this.decrypt(encKey, keyIv, masterKey);
-            } 
-            else if (keyIv === "RSA") 
-            {
+            if (!encKey || !keyIv) {
+                throw new Error("Project key missing");
+            }
+
+            if (keyIv === "RSA") {
                 if (!exchangePrivateKey) throw new Error("RSA private key missing");
                 rawKeyBase64 = await this.unwrapProjectKeyWithRSA(encKey, exchangePrivateKey);
-            } 
-            else if (keyIv === "PUBLIC"  || data.isPublic)  
-            {
-                const publicMasterKey = await this.deriveMasterKey("PUBLIC_ACCESS", data.id);
-                const decrypted = await this.decrypt(encKey, data.keyIv, publicMasterKey);
-                rawKeyBase64 = decrypted; 
-            } 
-            else 
-            {
+            } else {
                 if (!masterKey) throw new Error("Master key missing");
                 rawKeyBase64 = await this.decrypt(encKey, keyIv, masterKey);
             }

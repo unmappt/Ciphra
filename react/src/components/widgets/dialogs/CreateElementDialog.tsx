@@ -36,12 +36,12 @@ function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, crea
             if (!fileName || !currentProjectId || !masterKey || !currentProjectKey) return;
     
             try {
-              const encrypted = await DCrypto.encrypt(fileName, currentProjectKey);
-              const encryptedContent = await DCrypto.encrypt("", currentProjectKey, DCrypto.base64ToBuffer(encrypted.iv));
+              const encryptedName = await DCrypto.encryptPacked(fileName, currentProjectKey);
+              const encryptedContent = await DCrypto.encryptPacked("", currentProjectKey);
               const response = await $api.post('/files', {
-                name: encrypted.content,
+                name: encryptedName.content,
                 content: encryptedContent.content,
-                iv: encrypted.iv,
+                iv: encryptedContent.iv,
                 projectId: currentProjectId,
                 parentId: createParentId,
                 isFolder: isCreatingFolder,
@@ -91,7 +91,7 @@ function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, crea
              <DialogContentText sx={{ mb: 2 }}>
     {isCreatingFolder ? t.dialogs.createElement.descFolder : t.dialogs.createElement.descFile}
     </DialogContentText>
-          <form onSubmit={handleSubmit} id="subscription-form">
+          <form onSubmit={handleSubmit} id="create-element-form">
             <Stack spacing={3}>
             <TextField
         autoFocus
@@ -143,7 +143,7 @@ function CreateElementDialog({ openDialog, setOpenDialog, isCreatingFolder, crea
     </Button>
           <Button 
       type="submit" 
-      form="subscription-form"
+      form="create-element-form"
       variant="contained"
       sx={{
     ...whiteSolidButton,

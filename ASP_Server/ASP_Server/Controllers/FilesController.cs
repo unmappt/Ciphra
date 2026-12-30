@@ -23,24 +23,50 @@ public class FilesController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Create([FromBody] CreateFileDto model)
     {
-        var projectExists = _context.Projects.Any(p => p.Id == model.ProjectId);
-        if (!projectExists) return BadRequest("Проект не найден");
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); 
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+        
+        var canEdit = await _context.ProjectMembers.AnyAsync(pm =>
+            pm.ProjectId == model.ProjectId &&
+            pm.UserId == userId &&
+            (pm.Role == "Owner" || pm.Role == "Editor"));
+
+        if (!canEdit) return Forbid();
+        
+        if (model.ParentId.HasValue)
+        {
+            var validParent = await _context.Files.AnyAsync(f =>
+                f.Id == model.ParentId.Value &&
+                f.ProjectId == model.ProjectId &&
+                f.IsFolder);
+
+            if (!validParent) return BadRequest("Родительская папка не найдена");
+        }
         
         var file = new ASP_Server.Models.File
         {
             Name = model.Name,
             ProjectId = model.ProjectId,
             ParentId = model.ParentId,
-            Extension = Path.GetExtension(model.Name) == "" ? ".md" : Path.GetExtension(model.Name),
-            Content = model.Content,
-            Iv = model.Iv, 
+            Extension = model.IsFolder ? "" : NormalizeExtension(model.Extension),
+            Content = model.Content ?? "",
+            Iv = model.Iv,
             IsFolder = model.IsFolder,
         };
 
         _context.Files.Add(file);
         await _context.SaveChangesAsync();
 
-        return Ok(file);
+        return Ok(new
+        {
+            file.Id,
+            file.Name,
+            file.Extension,
+            file.Iv,
+            file.ParentId,
+            file.ProjectId,
+            file.IsFolder
+        });
     }
     
     [HttpDelete("{id}")]
@@ -85,13 +111,53 @@ public class FilesController : ControllerBase
                 .Any(pm => pm.ProjectId == f.ProjectId && pm.UserId == userId && (pm.Role == "Owner" || pm.Role == "Editor")));
         if (file == null) return NotFound("Файл не найден");
         
+        if (model.ParentId.HasValue)
+        {
+            if (model.ParentId.Value == id)
+            {
+                return BadRequest("Папка не может быть родителем самой себя");
+            }
+
+            var validParent = await _context.Files.AnyAsync(f =>
+                f.Id == model.ParentId.Value &&
+                f.ProjectId == file.ProjectId &&
+                f.IsFolder);
+
+            if (!validParent)
+            {
+                return BadRequest("Родительская папка не найдена");
+            }
+        }
+
+        List<Guid>? validatedLinkedFileIds = null;
+        if (model.LinkedFileIds != null)
+        {
+            var requestedIds = model.LinkedFileIds.Distinct().ToList();
+            if (requestedIds.Count > 0)
+            {
+                validatedLinkedFileIds = await _context.Files
+                    .Where(f => f.ProjectId == file.ProjectId && requestedIds.Contains(f.Id))
+                    .Select(f => f.Id)
+                    .ToListAsync();
+
+                if (validatedLinkedFileIds.Count != requestedIds.Count)
+                {
+                    return BadRequest("Некорректные ссылки на файлы");
+                }
+            }
+            else
+            {
+                validatedLinkedFileIds = requestedIds;
+            }
+        }
+
         if (model.Content != null) 
         {
             var historyRecord = new FileHistory
             {
                 FileId = file.Id,
-                Content = file.Content,
-                Iv = file.Iv,
+                Content = file.Content ?? "",
+                Iv = file.Iv ?? "",
                 UserId = userId,
                 CreatedAt = DateTime.UtcNow
             };
@@ -113,10 +179,10 @@ public class FilesController : ControllerBase
             }
         }
         
-        if (model.LinkedFileIds != null)
+        if (validatedLinkedFileIds != null)
         {
             _context.FileLinks.RemoveRange(file.LinksFrom);
-            foreach (var targetId in model.LinkedFileIds)
+            foreach (var targetId in validatedLinkedFileIds)
             {
                 file.LinksFrom.Add(new FileLink { SourceFileId = id, TargetFileId = targetId });
             }
@@ -145,16 +211,25 @@ public class FilesController : ControllerBase
     public async Task<IActionResult> GetFilesByProject(Guid projectId)
     {
         var project = await _context.Projects.FindAsync(projectId);
+        if (project == null) return NotFound();
+
+        if (!project.IsPublic)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+            var isMember = await _context.ProjectMembers
+                .AnyAsync(pm => pm.ProjectId == projectId && pm.UserId == userId);
+
+            if (!isMember) return Forbid();
+        }
         
-        if (project == null || (!project.IsPublic && User.FindFirstValue(ClaimTypes.NameIdentifier) == null)) 
-            return Unauthorized();
-        
-        var files = _context.Files
+        var files = await _context.Files
             .Include(f => f.LinksFrom)
             .Include(f => f.Tags)
             .Where(f => f.ProjectId == projectId)
-            .Select(f => new { f.Id, f.Name, f.IsFolder, f.Extension, f.Iv, f.ParentId, Links = f.LinksFrom.Select(l => l.TargetFileId), Tags = f.Tags.Select(t => new { t.EncryptedName, t.Iv, t.Index })   }) 
-            .ToList();
+            .Select(f => new { f.Id, f.Name, f.IsFolder, f.Extension, f.Iv, f.ParentId, Links = f.LinksFrom.Select(l => l.TargetFileId), Tags = f.Tags.Select(t => new { t.EncryptedName, t.Iv, t.Index }) }) 
+            .ToListAsync();
                             
         return Ok(files);
     }
@@ -194,7 +269,7 @@ public class FilesController : ControllerBase
         var allFiles = await _context.Files
             .Include(f => f.LinksFrom)
             .Include(f => f.Tags)
-            .Where(f => f.Project.UserId == userId)
+            .Where(f => _context.ProjectMembers.Any(pm => pm.ProjectId == f.ProjectId && pm.UserId == userId))
             .Select(f => new { 
                 f.Id, 
                 f.Name, 
@@ -216,11 +291,22 @@ public class FilesController : ControllerBase
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var history = await _context.FileHistories
-            .Where(h => h.FileId == id && h.File.Project.UserId == userId) 
+            .Where(h => h.FileId == id && _context.ProjectMembers
+                .Any(pm => pm.ProjectId == h.File.ProjectId && pm.UserId == userId && (pm.Role == "Owner" || pm.Role == "Editor")))
             .OrderByDescending(h => h.CreatedAt)
             .Select(h => new { h.Id, h.CreatedAt, h.Iv, h.Content, userEmail = h.User.Email })
             .ToListAsync();
 
         return Ok(history);
+    }
+
+    private static string NormalizeExtension(string? rawExtension)
+    {
+        if (string.IsNullOrWhiteSpace(rawExtension)) return ".md";
+
+        var ext = rawExtension.Trim().ToLowerInvariant();
+        if (!ext.StartsWith('.')) ext = "." + ext;
+
+        return ext.Length <= 16 ? ext : ".md";
     }
 }

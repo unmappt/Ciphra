@@ -24,20 +24,20 @@ Thumbs.db
 # =============================================================================
 
 # Dependencies
-/react-app/node_modules
-/react-app/.pnp
-/react-app/.pnp.js
+/react/node_modules
+/react/.pnp
+/react/.pnp.js
 
 # Build output
-/react-app/build
-/react-app/dist
+/react/build
+/react/dist
 
 # Environment variables
-/react-app/.env
-/react-app/.env.local
-/react-app/.env.development.local
-/react-app/.env.test.local
-/react-app/.env.production.local
+/react/.env
+/react/.env.local
+/react/.env.development.local
+/react/.env.test.local
+/react/.env.production.local
 
 
 # =============================================================================
@@ -56,7 +56,16 @@ Thumbs.db
 
 # Secrets
 /ASP_Server/secrets.json
+/ASP_Server/ASP_Server/secrets.json
 /ASP_Server/appsettings.Development.json
+/ASP_Server/ASP_Server/appsettings.Development.json
+/ASP_Server/ASP_Server/appsettings.Local.json
+/ASP_Server/ASP_Server/appsettings.Production.json
+*.pfx
+*.pem
+*.key
+.env.*
+!.env.example
 
 # Rider / VS Code temporary files
 .idea/

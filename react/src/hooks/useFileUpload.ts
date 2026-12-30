@@ -16,25 +16,22 @@ export const useFileUpload = () => {
             try {
                 const rawText = e.target?.result as string;
                 
-                const sharedIv = window.crypto.getRandomValues(new Uint8Array(12));
-
-                const encryptedContent = await DCrypto.encrypt(rawText, currentProjectKey, sharedIv);
-                const encryptedName = await DCrypto.encrypt(file.name, currentProjectKey, sharedIv);
+                const encryptedContent = await DCrypto.encryptPacked(rawText, currentProjectKey);
+                const encryptedName = await DCrypto.encryptPacked(file.name, currentProjectKey);
 
                 const extension = file.name.includes('.') ? `.${file.name.split('.').pop()}` : (isImage ? '.png' : '.md');
 
                 const response = await $api.post('/files', {
                     name: encryptedName.content,
                     content: encryptedContent.content,
-                    iv: encryptedName.iv, 
+                    iv: encryptedContent.iv,
                     extension: extension,
                     projectId: projectId
                 });
 
                 const newFile = { ...response.data, name: file.name };
                 setProjectFiles(prev => [...prev, newFile]);
-                
-                console.log("Файл успешно загружен с общим IV");
+
                 event.target.value = ''; 
             } catch (err) {
                 console.error("Ошибка при загрузке/шифровании:", err);

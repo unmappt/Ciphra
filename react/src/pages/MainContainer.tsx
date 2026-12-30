@@ -101,38 +101,40 @@ function MainContainer() {
         const contentToSave = contentRef.current;
         const nameToSave = fileNameRef.current;
 
-        if (!activeFileId || !currentProjectKey) return false;
-        if (!idToSave || !masterKey || contentToSave === lastSavedContentRef.current) return false;
+        if (!canEdit || !idToSave || !currentProjectKey || !masterKey) return false;
+        if (contentToSave === lastSavedContentRef.current) return false;
 
         try {
 
             const { tags, linkedFileIds } = await TagsService.extractMetadata(contentToSave, projectFiles, currentProjectKey, userData.salt, projectData.id);
 
-            const encName = await DCrypto.encrypt(nameToSave, currentProjectKey);
-            const ivForContent = DCrypto.base64ToBuffer(encName.iv);
-            const encContent = await DCrypto.encrypt(contentToSave, currentProjectKey, ivForContent);
+            const encName = await DCrypto.encryptPacked(nameToSave, currentProjectKey);
+            const encContent = await DCrypto.encryptPacked(contentToSave, currentProjectKey);
 
             const payload = {
                 name: encName.content,
-                content: encContent.content,    
-                iv: encName.iv,
+                content: encContent.content,
+                iv: encContent.iv,
                 tags: tags,
                 linkedFileIds: linkedFileIds
             };
 
-            const plainTags = contentToSave.match(/#\w+/g)?.map(t => t.slice(1)) || [];
+            const plainTags = Array.from(new Set(Array.from(contentToSave.matchAll(/(?<=^|\s)#([a-zа-яё0-9_]+)/gi)).map(m => m[1])));
 
-            setFileContent(contentToSave);
-            setCurrentFileTags(plainTags);
-            setCurrentFileLinks(linkedFileIds);
+            if (activeFileIdRef.current === idToSave) {
+                setFileContent(contentToSave);
+                setCurrentFileTags(plainTags);
+                setCurrentFileLinks(linkedFileIds);
+                lastSavedContentRef.current = contentToSave;
+            }
 
-            lastSavedContentRef.current = contentToSave;
-
-            await $api.put(`/files/${activeFileId}`, payload);      
-            rightSidebarRef.current?.refreshHistory(); 
+            await $api.put(`/files/${idToSave}`, payload);
+            if (activeFileIdRef.current === idToSave) {
+                rightSidebarRef.current?.refreshHistory();
+            }
 
             setProjectFiles(prev => prev.map(f => 
-                f.id === activeFileId ? { ...f, iv: payload.iv, tags: tags.map((t, i) => ({ ...t, decryptedName: plainTags[i] })), links: linkedFileIds } : f
+                f.id === idToSave ? { ...f, iv: payload.iv, tags: tags.map((t, i) => ({ ...t, decryptedName: plainTags[i] })), links: linkedFileIds } : f
             ));
             
             console.log("Файл сохранен и подписан цифровым ключом.");
@@ -147,7 +149,7 @@ function MainContainer() {
 
         if (fileId === activeFileId) return;
         setIsProjectSettinsOpen(false); 
-        saveFile();
+        await saveFile();
 
         if (isPreviewMode) setIsWorkingWithPreview(true);
         setIsFileLoading(true);

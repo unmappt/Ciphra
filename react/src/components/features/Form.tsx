@@ -117,31 +117,6 @@ function Form() {
         {t.auth.signIn}
       </Button>
 
-       <Box sx={{
-        display: "flex",
-        flexDirection: "row",
-        width: "100%",
-        gap: "20px",
-        justifyContent: "center",
-        alignItems: 'center'
-      }}>
-        <Typography>{t.auth.forgotPassword}</Typography>
-        <Button
-            fullWidth
-            variant='outlined'
-            sx={{
-                mt: 1,
-                width: "200px",
-                borderRadius: '12px',
-                textTransform: 'none',
-                border: '1px solid rgba(255, 255, 255, 0.61)',
-                transition: '0.3s',
-            }}
-        >
-            {t.auth.resetPassword}
-        </Button>
-      </Box>
-
     </Paper>
   )
 }

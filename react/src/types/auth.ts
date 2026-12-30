@@ -87,8 +87,6 @@ export interface Project {
     encryptedProjectKey: string;
     keyIv: string;
     role: string;
-    publicEncryptedKey?: string;
-    publicKeyIv?: string;
 }
 
 export const ProjectPriority = {

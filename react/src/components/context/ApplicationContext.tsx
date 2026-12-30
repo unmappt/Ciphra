@@ -197,6 +197,10 @@ export const ApplicationProvider = ({ children }: { children: React.ReactNode })
             return;
         }
 
+        if (window.location.pathname.startsWith('/share/')) {
+            return;
+        }
+
         if(currentProjectId){
             ProjectService.getProjectById(currentProjectId).then( async data => {    
                 try {

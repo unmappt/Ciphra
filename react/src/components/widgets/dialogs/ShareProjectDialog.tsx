@@ -29,7 +29,7 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
      const { currentProjectKey } = useApplication();
      const { t } = useLanguage();
      const [inviteEmail, setInviteEmail] = useState("");
-     const [inviteRole, setInviteRole] = useState("viewer");
+     const [inviteRole, setInviteRole] = useState("Viewer");
      const [members, setMembers] = useState<any[]>([]);
 
     const fetchMembers = async () => {
@@ -196,8 +196,8 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
                             color='secondary'
                             
                         >
-                            <MenuItem value="viewer" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.viewer}</MenuItem>
-                            <MenuItem value="editor" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.editor}</MenuItem>
+                            <MenuItem value="Viewer" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.viewer}</MenuItem>
+                            <MenuItem value="Editor" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.editor}</MenuItem>
                         
                         </MotionTextField>
                         <Button 
@@ -246,7 +246,7 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
                                          <MotionTextField
                                             size="small"
                                             label={t.dialogs.share.role}
-                                            value={member.role.toLowerCase()}
+                                            value={member.role?.toLowerCase() === 'editor' ? 'Editor' : 'Viewer'}
                                             disabled={!amIOwner}
                                             onChange={(val) => handleUpdateRole(member.userId, val)}
                                             color='secondary'
@@ -254,8 +254,8 @@ export default function ShareProjectDialog({ open, onClose, projectData }: Share
                                             
                                         >
                                         
-                                            <MenuItem value="viewer" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.viewer}</MenuItem>
-                                            <MenuItem value="editor" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.editor}</MenuItem>
+                                            <MenuItem value="Viewer" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.viewer}</MenuItem>
+                                            <MenuItem value="Editor" sx={{mb: 0.5, mx: 1, borderRadius: 2}}>{t.dialogs.share.editor}</MenuItem>
                                          </MotionTextField>
                                         {amIOwner && (
                                             <IconButton size="small" className="delete-btn" onClick={() => handleRemoveMember(member.userId)} sx={{ opacity: 0, transition: '0.2s', color: '#f87171' }}>

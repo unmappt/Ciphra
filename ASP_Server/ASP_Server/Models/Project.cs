@@ -27,6 +27,7 @@ public class Project
     
     public bool IsPublic { get; set; } = false;
     
+    // Legacy columns kept to avoid destructive migration; public access now uses URL hash fragment keys only.
     public string? PublicEncryptedKey { get; set; } 
     public string? PublicKeyIv { get; set; }
     

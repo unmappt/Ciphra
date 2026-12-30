@@ -5,8 +5,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ASP_Server
 {
@@ -53,13 +56,27 @@ namespace ASP_Server
                     option.Password.RequireUppercase = false;
                     option.Password.RequireLowercase = false;
 
-                    option.Password.RequiredLength = 1;
-                    option.Password.RequiredUniqueChars = 0;
+                    option.Password.RequiredLength = 8;
+                    option.Password.RequiredUniqueChars = 4;
                 }
             ).AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
             // JWT
+            var jwtSigningKey = builder.Configuration["Jwt:SigningKey"];
+            if (string.IsNullOrWhiteSpace(jwtSigningKey) || Encoding.UTF8.GetByteCount(jwtSigningKey) < 32)
+            {
+                throw new InvalidOperationException(
+                    "Jwt:SigningKey must be configured (via dotnet user-secrets or Jwt__SigningKey env var) and be at least 32 bytes long.");
+            }
+
+            var jwtSite = builder.Configuration["Jwt:Site"];
+            if (string.IsNullOrWhiteSpace(jwtSite))
+            {
+                throw new InvalidOperationException(
+                    "Jwt:Site must be configured (via dotnet user-secrets or Jwt__Site env var).");
+            }
+
             builder.Services.AddAuthentication(option => {
                 option.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 option.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -71,10 +88,37 @@ namespace ASP_Server
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
-                    ValidAudience = builder.Configuration["Jwt:Site"],
-                    ValidIssuer = builder.Configuration["Jwt:Site"],
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SigningKey"]))
+                    ValidAudience = jwtSite,
+                    ValidIssuer = jwtSite,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSigningKey))
                 };  
+            });
+
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+                options.AddPolicy("auth", httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 10,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0
+                        }));
+
+                options.AddPolicy("search", httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                            ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                            ?? "unknown",
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 20,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0
+                        }));
             });
 
             builder.Services.AddControllers()
@@ -119,6 +163,7 @@ namespace ASP_Server
 
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseRateLimiter();
 
             app.MapControllers();
 

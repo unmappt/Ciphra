@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import MDEditor from '@uiw/react-md-editor';
 import rehypeHighlight from 'rehype-highlight';
 import remarkGemoji from 'remark-gemoji';
@@ -16,6 +17,32 @@ import { Box } from '@mui/material';
 import { useCallback, useMemo } from 'react';
 import React from 'react';
 import LinkIcon from '@mui/icons-material/Link';
+
+const sanitizeSchema = {
+    ...defaultSchema,
+    tagNames: [...(defaultSchema.tagNames || []), 'svg', 'path'],
+    attributes: {
+        ...defaultSchema.attributes,
+        code: [
+            ...(defaultSchema.attributes?.code || []),
+            ['className', /^language-/, 'math-inline', 'math-display']
+        ],
+        span: [
+            ...(defaultSchema.attributes?.span || []),
+            ['className', 'math-inline', 'math-display']
+        ],
+        div: [
+            ...(defaultSchema.attributes?.div || []),
+            ['className', 'math-display', /^markdown-alert/]
+        ],
+        p: [
+            ...(defaultSchema.attributes?.p || []),
+            ['className', 'markdown-alert-title']
+        ],
+        svg: ['className', 'viewBox', 'width', 'height', 'ariaHidden', 'fill'],
+        path: ['d']
+    }
+};
 
 
 interface PreviewViewProps {
@@ -196,11 +223,12 @@ function PreviewView({ fontSize, handleChange, onFileSelect, valueRef, value, ed
                             
                           
                             rehypePlugins: [
-                                rehypeKatex,    
+                                rehypeRaw,
+                                [rehypeSanitize, sanitizeSchema],
+                                rehypeKatex,
                                 rehypeHighlight,
-                                rehypeSlug,    
-                                rehypeAutolinkHeadings, 
-                                rehypeRaw     
+                                rehypeSlug,
+                                rehypeAutolinkHeadings
                             ]
                         }}
                         style={{

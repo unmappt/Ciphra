@@ -23,12 +23,12 @@ export const FileService = {
     },
     
     async getFiles() {
-         const response = await $api.get<File[]>('/files');
+         const response = await $api.get<FileItem[]>('/files/all');
          return response.data;
     },
 
     async getFileById(id: string) {
-         const response = await $api.get<File>(`/files/${id}`);
+         const response = await $api.get<FileItem>(`/files/${id}`);
          return response.data;
     }
 };

@@ -233,19 +233,15 @@ export default function SharePage() {
                     activeFileId={activeFileId}
                     onToggle={() => {
                         const nextMode = !isPreviewMode;
-                
+
                         if (nextMode) {
-                            true;
-                            true;
                             setTimeout(() => {
                                 startTransition(() => {
                                     setIsPreviewMode(true);
-                                    false;
                                 });
                             }, 50);
                         } else {
                             setIsPreviewMode(false);
-                            false;
                         }
                     }}
                     onSave={async () => false} 

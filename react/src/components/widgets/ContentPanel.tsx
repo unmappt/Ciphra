@@ -205,9 +205,9 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
                 e.preventDefault();
-
-                console.log("Сохранение файла:", activeFileId);
-                saveFile(); 
+                if (!readOnly) {
+                    saveFile();
+                }
             }
         };
 
@@ -218,7 +218,7 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
             element.removeEventListener('wheel', handleWheel);
             element.removeEventListener('keydown', handleKeyDown);
         };
-   }, [activeFileId, isLoading]);
+   }, [activeFileId, isLoading, saveFile, readOnly]);
     
     const isImageContent = content.startsWith('data:image/');
     const showGlow = !activeFileId && !isProjectSettinsOpen;
@@ -323,16 +323,6 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
                      try {
                         const encrypted = await DCrypto.encrypt(updatedData.name, currentProjectKey);
 
-                        if (updatedData.isPublic) {
-                            const rawKey = await window.crypto.subtle.exportKey("raw", currentProjectKey);
-                            
-                            const publicMasterKey = await DCrypto.deriveMasterKey("PUBLIC_ACCESS", projectData.id);
-                            const wrapped = await DCrypto.encrypt(DCrypto.bufferToBase64(rawKey), publicMasterKey);
-
-                            updatedData.publicEncryptedKey = wrapped.content;
-                            updatedData.publicKeyIv = wrapped.iv;
-                        }
-
                         await ProjectService.updateProject({
                             id: updatedData.id,
                             name: encrypted.content,
@@ -340,8 +330,6 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
                             isPublic: updatedData.isPublic,
                             priority: updatedData.priority,
                             status: updatedData.status,
-                            publicEncryptedKey: updatedData.publicEncryptedKey,
-                            publicKeyIv: updatedData.publicKeyIv,
                         });
 
                         await refreshProjects();
@@ -375,7 +363,7 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
                     animate={mode === PerformanceMode.Off ? "animate" : undefined}
                     exit={mode === PerformanceMode.Off ? "exit" : undefined}
                     style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}
-                > <div key={activeFileId} ref={editorWrapperRef} data-color-mode="dark" style={{ width: '100%', height: "100%", opacity: isLoading ? 0 : 1, flex: 1, minHeight: 0, transition: 'opacity 0.3s ease', fontSize: `${fontSize}px` }}>
+                > <div key={activeFileId} ref={editorWrapperRef} data-color-mode={currentTheme === ApplicationTheme.Dark ? "dark" : "light"} style={{ width: '100%', height: "100%", opacity: isLoading ? 0 : 1, flex: 1, minHeight: 0, transition: 'opacity 0.3s ease', fontSize: `${fontSize}px` }}>
 
     {isPreviewMode ? (
     
@@ -388,7 +376,7 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
             />
         </Box>
     ) : (<PreviewView fontSize={fontSize} handleChange={handleChange} onFileSelect={onFileSelect} valueRef={valueRef} value={value} editorWrapperRef={editorWrapperRef} activeFileId={activeFileId} />)
-            ) : (<CodeMirrorEditorView fontSize={fontSize} readOnly={false} value={value} editorRef={editorInstanceRef} isImageContent={isImageContent} handleChange={handleChange} />)}
+            ) : (<CodeMirrorEditorView fontSize={fontSize} readOnly={readOnly} value={value} editorRef={editorInstanceRef} isImageContent={isImageContent} handleChange={handleChange} />)}
     <style>{`
             .w-md-editor-preview .wmde-markdown {
                 font-size: ${fontSize}px !important;
@@ -399,15 +387,6 @@ const primaryGlow = orbColors[0].replace(/[\d.]+\)$/g, currentTheme === Applicat
         </Paper>
     </div>
   )
-}), (prevProps, nextProps) => {
-    return (
-        prevProps.content === nextProps.content &&
-        prevProps.isPreviewMode === nextProps.isPreviewMode &&
-        prevProps.isLoading === nextProps.isLoading &&
-        prevProps.activeFileId === nextProps.activeFileId &&
-        prevProps.isProjectSettinsOpen === nextProps.isProjectSettinsOpen &&
-        prevProps.readOnly === nextProps.readOnly
-    );
-});
+}));
 
 export default ContentPanel;

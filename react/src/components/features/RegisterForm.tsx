@@ -57,10 +57,16 @@ function RegisterForm() {
                 mode: PerformanceMode.On,
             });
 
+            await AuthService.login({ email, password });
+
             navigate('/editor');  
         } catch (err: any) {
             console.error(err);
-            setError(err.response?.data?.message || t.auth.registerError);
+            const data = err.response?.data;
+            const identityMessage = Array.isArray(data)
+                ? data.map((e: any) => e.description || e.code).filter(Boolean).join('. ')
+                : null;
+            setError(identityMessage || data?.message || t.auth.registerError);
         }
     };
 

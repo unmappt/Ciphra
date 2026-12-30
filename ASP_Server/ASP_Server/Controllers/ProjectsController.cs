@@ -119,8 +119,8 @@ public class ProjectsController : ControllerBase
         project.Priority = model.Priority;
         project.Status = model.Status;
         project.UpdatedAt = DateTime.UtcNow;
-        project.PublicEncryptedKey = model.PublicEncryptedKey;
-        project.PublicKeyIv = model.PublicKeyIv;
+        project.PublicEncryptedKey = null;
+        project.PublicKeyIv = null;
 
         try
         {
@@ -197,8 +197,8 @@ public class ProjectsController : ControllerBase
             isPublic = true,
             priority = project.Priority,
             status = project.Status,
-            encryptedProjectKey = project.PublicEncryptedKey, 
-            keyIv = project.PublicKeyIv, 
+            encryptedProjectKey = (string?)null,
+            keyIv = (string?)null,
             role = "Viewer"
         });
     }
@@ -217,12 +217,25 @@ public class ProjectsController : ControllerBase
         var targetUser = await _userManager.FindByEmailAsync(model.UserEmail);
         if (targetUser == null) return NotFound("Пользователь не найден");
 
+        var normalizedRole = NormalizeAssignableRole(model.Role);
+        if (normalizedRole == null)
+        {
+            return BadRequest("Недопустимая роль. Разрешены только: Viewer, Editor");
+        }
+
+        var alreadyMember = await _context.ProjectMembers
+            .AnyAsync(pm => pm.ProjectId == projectId && pm.UserId == targetUser.Id);
+        if (alreadyMember)
+        {
+            return Conflict("Пользователь уже является участником проекта");
+        }
+
         var member = new ProjectMember {
             ProjectId = projectId,
             UserId = targetUser.Id,
             EncryptedProjectKey = model.EncryptedProjectKey,
             Iv = model.Iv,
-            Role = model.Role
+            Role = normalizedRole
         };
 
         _context.ProjectMembers.Add(member);
@@ -235,13 +248,21 @@ public class ProjectsController : ControllerBase
     [Authorize]
     public async Task<IActionResult> GetMembers(Guid projectId)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+        var isMember = await _context.ProjectMembers
+            .AnyAsync(pm => pm.ProjectId == projectId && pm.UserId == userId);
+
+        if (!isMember) return Forbid();
+
         var members = await _context.ProjectMembers
             .Where(pm => pm.ProjectId == projectId)
             .Select(pm => new {
                 userId = pm.UserId,
                 email = pm.User.Email,
                 role = pm.Role,
-                isMe = pm.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier)
+                isMe = pm.UserId == userId
             })
             .ToListAsync();
         return Ok(members);
@@ -275,9 +296,27 @@ public class ProjectsController : ControllerBase
 
         var member = await _context.ProjectMembers.FirstOrDefaultAsync(pm => pm.ProjectId == projectId && pm.UserId == userId);
         if (member == null) return NotFound();
+        if (member.Role == "Owner") return BadRequest("Нельзя изменить роль владельца");
 
-        member.Role = newRole;
+        var normalizedRole = NormalizeAssignableRole(newRole);
+        if (normalizedRole == null)
+        {
+            return BadRequest("Недопустимая роль. Разрешены только: Viewer, Editor");
+        }
+
+        member.Role = normalizedRole;
         await _context.SaveChangesAsync();
         return Ok();
+    }
+
+    private static string? NormalizeAssignableRole(string? role)
+    {
+        if (string.IsNullOrWhiteSpace(role)) return null;
+        return role.Trim().ToLowerInvariant() switch
+        {
+            "viewer" => "Viewer",
+            "editor" => "Editor",
+            _ => null
+        };
     }
 }

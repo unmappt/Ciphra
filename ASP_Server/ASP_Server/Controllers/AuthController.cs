@@ -9,6 +9,7 @@ using System.Text;
 using ASP_Server.Data;
 using ASP_Server.DTOs;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ASP_Server.Controllers
 {
@@ -28,6 +29,7 @@ namespace ASP_Server.Controllers
         }
 
         [HttpPost("register")]
+        [EnableRateLimiting("auth")]
         public async Task<IActionResult> Register(RegisterInfo model)
         {
             var user = new ApplicationUser { UserName = model.Email, Email = model.Email, FullName = model.FullName, ExchangePublicKey = model.ExchangePublicKey, EncryptedExchangePrivateKey = model.EncryptedExchangePrivateKey, ExchangeKeyIv = model.ExchangeKeyIv, SignSalt = model.SignSalt, Theme = model.Theme, Mode = model.Mode};
@@ -39,6 +41,7 @@ namespace ASP_Server.Controllers
         }
 
         [HttpPost("login")]
+        [EnableRateLimiting("auth")]
         public async Task<IActionResult> Login(LoginInfo model)
         {
             var user = await _userManager.FindByEmailAsync(model.Email);
@@ -164,6 +167,7 @@ namespace ASP_Server.Controllers
             return Ok(new { 
                 email = user.Email, 
                 fullName = user.FullName,
+                salt = user.SignSalt,
                 orbColor1 = user.OrbColor1,
                 orbColor2 = user.OrbColor2,
                 theme = user.Theme,
@@ -173,6 +177,7 @@ namespace ASP_Server.Controllers
         
         [HttpGet("search")]
         [Authorize]
+        [EnableRateLimiting("search")]
         public async Task<IActionResult> SearchUser(string email)
         {
             var user = await _userManager.FindByEmailAsync(email);
@@ -211,7 +216,8 @@ namespace ASP_Server.Controllers
                 new Claim("FullName", user.FullName ?? "")            
             };
 
-            var keyString = _config["Jwt:SigningKey"];
+            var keyString = _config["Jwt:SigningKey"]
+                ?? throw new InvalidOperationException("Jwt:SigningKey is not configured.");
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyString));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

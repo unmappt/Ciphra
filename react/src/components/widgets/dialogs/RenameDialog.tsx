@@ -34,14 +34,13 @@ function RenameDialog({ openRenameDialog, newFileName, menuFile, setOpenRenameDi
         if (!menuFile || !newFileName.trim() || !masterKey || !currentProjectKey) return;
     
         try {
-            const currentIvBuffer = DCrypto.base64ToBuffer(menuFile.iv);
-    
-            const encrypted = await DCrypto.encrypt(newFileName, currentProjectKey, currentIvBuffer);
-    
+            const encrypted = await DCrypto.encryptPacked(newFileName, currentProjectKey);
+
+            // Preserve menuFile.iv so legacy (non-packed) content remains decryptable.
             await FileService.updateFileMetadata(
-              menuFile.id, 
-              encrypted.content, 
-              menuFile.extension, 
+              menuFile.id,
+              encrypted.content,
+              menuFile.extension,
               menuFile.iv
             );
     

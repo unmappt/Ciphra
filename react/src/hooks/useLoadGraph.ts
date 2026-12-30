@@ -16,13 +16,13 @@ export const useLoadGraph = () => {
     if (!masterKey || projects.length === 0) return;
     
     try {
+      const myExchangePrivateKey = await DCrypto.loadKeyFromStorage("exchange_private_key");
       const projectKeyring = new Map<string, CryptoKey>();
       await Promise.all(projects.map(async (p: any) => {
             try {
-                const rawKeyBase64 = await DCrypto.decrypt(p.encryptedProjectKey, p.keyIv, masterKey);
-                const pKey = await DCrypto.importProjectKey(rawKeyBase64);
+                const pKey = await DCrypto.unwrapProjectKey(p, masterKey, myExchangePrivateKey);
                 projectKeyring.set(p.id, pKey);
-            } catch (e) {
+            } catch {
                 console.warn(`Не удалось подготовить ключ для проекта ${p.name}`);
             }
         }));

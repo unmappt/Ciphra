@@ -1,4 +1,5 @@
-import { Button, DialogActions, DialogContent, DialogContentText, DialogTitle, TextField } from "@mui/material";
+import { useState } from "react";
+import { Button, DialogActions, DialogContent, DialogContentText, DialogTitle, TextField, Typography } from "@mui/material";
 import { MotionDialog } from "../../motion/MotionDialog";
 import { whiteOutlinedButton, whiteSolidButton } from "../../css/sx";
 import { useApplication } from "../../context/ApplicationContext";
@@ -16,14 +17,24 @@ function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }:
 
     const { masterKey, refreshProjects } = useApplication();
     const { t } = useLanguage();
+    const [error, setError] = useState("");
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
             event.preventDefault();
+            setError("");
             const formData = new FormData(event.currentTarget);
-            const projectName = formData.get('projectName') as string;
-    
-            if (!projectName || !masterKey) return;
-    
+            const projectName = (formData.get('projectName') as string)?.trim();
+
+            if (!projectName) {
+                setError(t.dialogs.createProject.label);
+                return;
+            }
+            if (!masterKey) {
+                console.warn("CreateProjectDialog: masterKey is null");
+                setError("Ключ шифрования не найден в браузере. Выйдите и войдите заново.");
+                return;
+            }
+
             try {
                 const projectKey = await DCrypto.generateProjectKey();
                 const rawProjectKey = await DCrypto.exportProjectKey(projectKey);
@@ -42,8 +53,10 @@ function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }:
                 await refreshProjects(); 
                 onProjectSelect(newProject.id); 
                 handleCloseDialog();
-            } catch (error) {
-                console.error(error);
+            } catch (err: any) {
+                console.error("Ошибка создания проекта:", err);
+                const msg = err?.response?.data;
+                setError(typeof msg === 'string' ? msg : (msg?.title || msg?.message || err?.message || t.common.error));
             }
       };
 
@@ -62,16 +75,21 @@ function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }:
              <DialogContentText sx={{ mb: 2 }}>
       {t.dialogs.createProject.description}
     </DialogContentText>
-          <form onSubmit={handleSubmit} id="subscription-form">
+          <form onSubmit={handleSubmit} id="create-project-form">
             <TextField
         autoFocus
         margin="dense"
-        id="name"
+        id="project-name"
         name="projectName"
         label={t.dialogs.createProject.label}
         type="text"
         fullWidth
        color='secondary'     />
+            {error && (
+              <Typography color="error" variant="body2" sx={{ mt: 1 }}>
+                {error}
+              </Typography>
+            )}
           </form>
         </DialogContent>
         <DialogActions>
@@ -87,7 +105,7 @@ function CreateProjectDialog({ handleCloseDialog, onProjectSelect, openDialog }:
     </Button>
           <Button 
       type="submit" 
-      form="subscription-form"
+      form="create-project-form"
       variant="contained"
       sx={{
     ...whiteSolidButton,

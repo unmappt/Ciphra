@@ -23,8 +23,6 @@ interface ProjectSettingsProps {
         isPublic: boolean; 
         priority: ProjectPriority; 
         status: ProjectStatus;
-        publicEncryptedKey?: string;
-        publicKeyIv?: string;
     }) => void;
     onClose: () => void;
     onDelete: (id: string) => void;

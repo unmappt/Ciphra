@@ -10,15 +10,16 @@ export const $api = axios.create({
 
 $api.interceptors.response.use(
     (response) => response,
-    (error) => {
-        const isAuthRequest = error.config.url.includes('/auth/login') || 
-                              error.config.url.includes('/auth/register');
+    async (error) => {
+        const requestUrl = error.config?.url || '';
+        const isAuthRequest = requestUrl.includes('/auth/login') || 
+                              requestUrl.includes('/auth/register');
 
          if (error.response && error.response.status === 401 && !isAuthRequest) {
             console.warn("Сессия истекла");
             
             localStorage.removeItem('token');
-            DCrypto.clearAllKeys();
+            await DCrypto.clearAllKeys();
 
             if (!window.location.pathname.includes('/login') && 
                 !window.location.pathname.includes('/register')) {
